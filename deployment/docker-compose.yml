@@ -7,7 +7,6 @@ x-common-django:
   build:
     context: ../
     dockerfile: deployment/docker/Dockerfile
-    target: prod
   restart: on-failure
   env_file:
     - .env
@@ -160,8 +159,10 @@ services:
     entrypoint: [ ]
     build:
       context: ../
-      dockerfile: deployment/docker/Dockerfile
-      target: dev
+      dockerfile: deployment/docker/Dockerfile-dev
+      additional_contexts:
+        # `FROM prod` in Dockerfile-dev is the image of the django service
+        prod: service:django
     depends_on:
       - django
       - geoserver
