@@ -794,6 +794,7 @@ form .row {
     min-height: 109px !important;
 }
 
-.msgapi a:focus {
+.msgapi a:focus,
+.msgapi .ms-geostory-navigation .btn-default:hover {
     outline: unset !important;
 }
