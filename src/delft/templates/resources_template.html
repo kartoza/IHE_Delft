@@ -1,0 +1,21 @@
+{% load i18n static delft_tags %}
+<div class="gn-resources-embed" data-url="{{ url }}" style="position: relative; min-height: 150px;">
+    <div class="gn-resources-embed-loading"
+         style="position: absolute; inset: 0; z-index: 2; display: none; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.7);">
+        <i class="fa fa-spinner fa-spin fa-3x"></i>
+    </div>
+    {# Cards use the catalogue theme (scoped by .msgapi) #}
+    <div class="msgapi">
+        <div class="gn-theme">
+            <div class="gn-card-grid">
+                <div class="gn-card-grid-container" style="min-height: auto;">
+                    <ul class="gn-resources-embed-list"></ul>
+                    <p class="gn-resources-embed-status"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {# Pagination uses the page (Bootstrap 3) style, same as search/_pagination.html #}
+    <div class="row gn-resources-embed-pagination"></div>
+</div>
+<script src="{% static 'js/resources-template.js' %}?v={% delft_version %}"></script>

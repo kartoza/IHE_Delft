@@ -22,8 +22,8 @@
     "model": "base.hierarchicalkeyword",
     "pk": 2,
     "fields": {
-      "name": "Water and Health",
-      "slug": "water-and-health",
+      "name": "Water for Health",
+      "slug": "water-for-health",
       "path": "000F0004",
       "depth": 2,
       "numchild": 0
@@ -518,9 +518,11 @@
     "pk": 2,
     "fields": {
       "featured": true,
-      "description": "",
+      "description": "Secure, equitable, and ecologically sustainable governance and management of (transboundary) river basins and delta regions, including coastal areas and aquifers.",
       "icon": "",
-      "keyword": 4
+      "keyword": 4,
+      "order": 1,
+      "is_initial": true
     }
   },
   {
@@ -528,9 +530,11 @@
     "pk": 3,
     "fields": {
       "featured": true,
-      "description": "",
+      "description": "Improve and upscale the provision of adequate, affordable and inclusive water and sanitation services, particularly to marginalized groups and/or underprivileged areas.",
       "icon": "",
-      "keyword": 2
+      "keyword": 2,
+      "order": 0,
+      "is_initial": true
     }
   },
   {
@@ -538,9 +542,101 @@
     "pk": 4,
     "fields": {
       "featured": true,
-      "description": "",
+      "description": "Sustainable, and climate-change-resilient irrigation practices and agro-ecosystems to support the livelihoods of actors involved in small- and medium-scale agriculture as well as to conserve biodiversity and ecosystem services.",
       "icon": "",
-      "keyword": 3
+      "keyword": 3,
+      "order": 2,
+      "is_initial": true
+    }
+  },
+  {
+    "model": "base.region",
+    "pk": 15,
+    "fields": {
+      "code": "MES",
+      "name": "The Middle East",
+      "name_en": "The Middle East",
+      "parent": null,
+      "level": 1,
+      "lft": 434,
+      "rght": 463,
+      "tree_id": 90,
+      "bbox_x0": 24.698099,
+      "bbox_x1": 63.317459,
+      "bbox_y0": 12.111,
+      "bbox_y1": 42.10751,
+      "srid": "EPSG:4326"
+    }
+  },
+  {
+    "model": "base.region",
+    "pk": 260,
+    "fields": {
+      "code": "Horn of Africa",
+      "name": "Horn of Africa",
+      "name_en": "Horn of Africa",
+      "parent": 10,
+      "level": 2,
+      "lft": 0,
+      "rght": 0,
+      "tree_id": 90,
+      "bbox_x0": null,
+      "bbox_x1": null,
+      "bbox_y0": null,
+      "bbox_y1": null,
+      "srid": "EPSG:4326"
+    }
+  },
+  {
+    "model": "base.region",
+    "pk": 262,
+    "fields": {
+      "code": "The Sahel",
+      "name": "The Sahel",
+      "name_en": "The Sahel",
+      "parent": 10,
+      "level": 2,
+      "lft": 0,
+      "rght": 0,
+      "tree_id": 90,
+      "bbox_x0": null,
+      "bbox_x1": null,
+      "bbox_y0": null,
+      "bbox_y1": null,
+      "srid": "EPSG:4326"
+    }
+  },
+  {
+    "model": "delft.regionextension",
+    "pk": 1,
+    "fields": {
+      "featured": true,
+      "description": "Focus Countries: Ethiopia, Kenya, Somalia, South Sudan, Sudan, Uganda",
+      "icon": "",
+      "order": 0,
+      "region": 260
+    }
+  },
+  {
+    "model": "delft.regionextension",
+    "pk": 2,
+    "fields": {
+      "featured": true,
+      "description": "Focus Countries: Egypt, Iraq, Jordan, Palestine, Yemen",
+      "icon": "",
+      "order": 1,
+      "region": 15
+    }
+  },
+  {
+    "model": "delft.regionextension",
+    "pk": 3,
+    "fields": {
+      "featured": true,
+      "description": "Focus Countries: Burkina Faso, Mali, Niger, Nigeria",
+      "icon": "",
+      "order": 2,
+      "region": 262
     }
   }
 ]
