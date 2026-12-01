@@ -155,6 +155,11 @@ TEMPLATES[0]['OPTIONS']['context_processors'].append(
     'delft.context_processors.global_context.global_context'
 )
 
+# Management commands that admins can run over http (management_commands_http)
+MANAGEMENT_COMMANDS_EXPOSED_OVER_HTTP |= {
+    'restore_initial_data',
+}
+
 # ------------------------------------------------------------
 # MARKDOWN EDITOR
 # ------------------------------------------------------------

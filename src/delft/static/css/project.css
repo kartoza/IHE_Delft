@@ -8,7 +8,8 @@ html {
     --primary: #3268A4;
     --primary-opacity: #3268A4C0;
     --secondary: #3268A4;
-    --primaryBold: #0000A0
+    --primaryBold: #0000A0;
+    --gn-disabled-bg: #eee;
 }
 
 body.project-home {

@@ -79,3 +79,11 @@
 .page-geostory-viewer .ms-media-image.is-portrait img {
   aspect-ratio: 2 / 3;
 }
+
+.msgapi .ms-cascade-story .ms-section.ms-section-carousel .ms-content-column, .msgapi .ms-cascade-story .ms-section.ms-section-immersive .ms-content-column {
+  padding: 164px 48px 64px !important;
+}
+
+.msgapi .ms-cascade-story .ms-section.ms-section-carousel .ms-content-body, .msgapi .ms-cascade-story .ms-section.ms-section-immersive .ms-content-body {
+  padding: 0 16px !important;
+}
