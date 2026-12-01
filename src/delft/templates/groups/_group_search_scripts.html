@@ -1,0 +1,8 @@
+{% extends "search/search_scripts.html" %}
+{% block search_scripts_endpoints %}
+  {{ block.super }}
+  var groupTabs = document.querySelector('.group-tabs[data-page-size]');
+  if (groupTabs) {
+    CLIENT_RESULTS_LIMIT = parseInt(groupTabs.getAttribute('data-page-size'), 10) || CLIENT_RESULTS_LIMIT;
+  }
+{% endblock %}

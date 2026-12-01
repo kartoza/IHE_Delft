@@ -1,5 +1,5 @@
 {% extends "groups/group_base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{{ object.title|default:object.slug }} — {{ block.super }}{% endblock %}
 
@@ -11,6 +11,41 @@
     {% include "groups/_group_opengraph.html" %}
   {% endif %}
   {{ block.super }}
+  <style>
+    .group-tabs { margin-top: 2rem; }
+    .group-tabs .nav-tabs > li > a { cursor: pointer; }
+    .group-tabs .tab-pane { padding-top: 1.5rem; }
+
+    {# This is for other cards #}
+    .gn-theme .gn-card-grid {
+        background-color: unset !important;
+        padding-top: 0;
+    }
+    #group-tab-members .profile-container {
+      float: unset !important;
+      width: 100% !important;
+      padding: 0 !important;
+    }
+    #group-tab-members .paginate,
+    .group-tabs .msgapi .gn-card-grid .gn-card-grid-container > ul {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    {# Cards have an inline catalogue size (width 334px + margins); let the grid size them #}
+    .group-tabs .msgapi .gn-card-grid .gn-card-grid-container > ul > li {
+      width: auto !important;
+      margin: 0 !important;
+    }
+    @media (max-width: 991px) {
+      #group-tab-members .paginate,
+      .group-tabs .msgapi .gn-card-grid .gn-card-grid-container > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      #group-tab-members .paginate,
+      .group-tabs .msgapi .gn-card-grid .gn-card-grid-container > ul { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
 {% endblock %}
 
 {% block body_class %}groups{% endblock %}
@@ -33,6 +68,13 @@
       {% endif %}
       </div>
       <div class="col-xs-8 col-md-9 group-details">
+        {% if object.categories.exists %}
+        <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem">
+          {% for category in object.categories.all %}
+            <a href="{{ category.get_absolute_url }}" style="padding: 4px; border: 1px solid var(--primary); font-size: 0.8rem">{{ category.name }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
         <div class="group-desc">
             {#  TODO: Delft Specified #}
             {#  TODO: Newline not showing #}
@@ -54,15 +96,6 @@
           <a href="mailto:{{ object.email }}">{{ object.email }}</a>
         </p>
         {% endif %}
-
-        {% if object.categories.exists %}
-        <p>
-          {% for category in object.categories.all %}
-            <a href="{{ category.get_absolute_url }}"><span class="label label-info">{{ category.name }}</span></a>
-          {% endfor %}
-        </p>
-        {% endif %}
-
       </div>
     </div>
   </div>
@@ -108,15 +141,49 @@
     </ul>
   </div>
 </div>
-<div class="row">
+
+{# Items per page of every tab. Members reads it from data-page-size (see groups/_group_search_scripts.html) #}
+{% with page_size="12" %}
+<div class="row group-tabs" data-page-size="{{ page_size }}">
   <div class="col-md-12">
-    <h4>{% trans "Members" %}</h4>
-    <div class="tab-content paginate paginate-auto" id="search-content">
-    {% include 'people/_profile_list_item.html' %}
+    <ul class="nav nav-tabs" role="tablist">
+      <li role="presentation" class="active">
+        <a data-target="#group-tab-members" data-toggle="tab" role="tab" target="_self">{% trans "Members" %}</a>
+      </li>
+      <li role="presentation">
+        <a data-target="#group-tab-output" data-toggle="tab" role="tab" target="_self">{% trans "Output" %}</a>
+      </li>
+      <li role="presentation">
+        <a data-target="#group-tab-stories" data-toggle="tab" role="tab" target="_self">{% trans "Stories" %}</a>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      {# MEMBERS #}
+      <div role="tabpanel" class="tab-pane active" id="group-tab-members">
+        <div class="tab-content paginate paginate-auto" id="search-content">
+          {% include 'people/_profile_list_item.html' %}
+        </div>
+        {% include 'search/_pagination.html' %}
+      </div>
+
+      {# OUTPUT #}
+      <div role="tabpanel" class="tab-pane" id="group-tab-output">
+        {% with "/api/v2/resources?filter%7Bgroup.name%7D="|add:object.slug|add:"&page_size="|add:page_size as url %}
+          {% include "resources_template.html" with url=url %}
+        {% endwith %}
+      </div>
+
+      {# STORIES #}
+      <div role="tabpanel" class="tab-pane" id="group-tab-stories">
+        {% with "/api/v2/resources?filter%7Bresource_type%7D=geostory&filter%7Bgroup.name%7D="|add:object.slug|add:"&page_size="|add:page_size as url %}
+          {% include "resources_template.html" with url=url %}
+        {% endwith %}
+      </div>
     </div>
   </div>
-  {% include 'search/_pagination.html' %}
 </div>
+{% endwith %}
 {% endblock %}
 
 
@@ -126,6 +193,6 @@
   SEARCH_URL = '{% url 'api_dispatch_list' api_name='api' resource_name='profiles' %}'+ '?group='+ '{{ object.slug }}';
   </script>
   {% with include_spatial='false' %}
-  {% include 'search/search_scripts.html' %}
+  {% include 'groups/_group_search_scripts.html' %}
   {% endwith %}
 {% endblock extra_script %}
