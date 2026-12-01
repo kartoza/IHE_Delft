@@ -3,6 +3,14 @@
 <script>
     window.__GEONODE_CONFIG__.overrideLocalConfig = function(localConfig, _) {
         // Here the localConfig can be overridden and/or extended
+        var filtersForm = localConfig.geoNodeConfiguration && localConfig.geoNodeConfiguration.filtersForm;
+        (filtersForm && filtersForm.items || []).forEach(function (item) {
+            if (item.labelId === 'gnhome.profiles') {
+                delete item.labelId;
+                item.label = 'Project profiles';
+                item.placeholderId = 'Select project profiles';
+            }
+        });
         return localConfig;
     };
 </script>

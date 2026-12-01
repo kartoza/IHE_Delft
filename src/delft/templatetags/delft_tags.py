@@ -1,4 +1,6 @@
 import json
+import os
+from functools import lru_cache
 
 from django import template
 
@@ -123,7 +125,29 @@ def keywords(context, resource):
     return output
 
 
+VERSIONS_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'versions'
+)
+
+
+def _read_version_file(name):
+    """Return the content of delft/versions/<name>, or '' if missing."""
+    try:
+        with open(os.path.join(VERSIONS_DIR, name)) as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
+@lru_cache(maxsize=None)
+def get_delft_version():
+    """Version from delft/versions: <version>-<first 5 chars of commit_hash>."""
+    version = _read_version_file('version')
+    commit_hash = _read_version_file('commit_hash')[:5]
+    return '-'.join(filter(None, [version, commit_hash]))
+
+
 @register.simple_tag(takes_context=True)
 def delft_version(context):
     """Return version of delft."""
-    return '0.1.0'
+    return get_delft_version()
