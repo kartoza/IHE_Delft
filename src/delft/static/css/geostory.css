@@ -27,6 +27,14 @@
   pointer-events: none;
 }
 
+.page-geostory-viewer .ms-section-title .ms-section-contents {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+}
+
 .page-geostory-viewer .ms-section-title .ms-content-text {
   box-shadow: unset !important;
 }
