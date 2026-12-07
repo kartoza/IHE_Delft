@@ -103,6 +103,7 @@ class GroupProfileExtensionInline(admin.StackedInline):
 
 class ResourceBaseExtensionInline(admin.StackedInline):
     model = ResourceBaseExtension
+    filter_horizontal = ("collaborator_groups",)
 
 
 # ADMINS

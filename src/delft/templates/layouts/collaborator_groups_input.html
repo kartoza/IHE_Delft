@@ -1,0 +1,60 @@
+{% load i18n delft_tags %}
+{% collaborator_group_options resource as collaborator_options %}
+<div id="basicCollaboratorGroupsInfo" class="col-lg-12">
+    <span><label for="id_resource-collaborator_groups" class="control-label" style="margin-bottom: 5px; padding-top: 0">{% trans "Collaborator project profiles" %}</label></span>
+    <input type="hidden" name="resource-collaborator_groups_present" value="1"/>
+    <select
+        title="{% trans "Choose one or more..." %}"
+        data-live-search="true"
+        data-size="5"
+        data-selected-text-format="count"
+        data-count-selected-text="{% trans "{0} selected" %}"
+        multiple
+        name="resource-collaborator_groups"
+        id="id_resource-collaborator_groups"
+        class="selectpicker form-control"
+        >
+        {% for option in collaborator_options %}
+        <option value="{{ option.id }}" {% if option.selected %}selected="selected"{% endif %}>
+            {{ option.title }}
+        </option>
+        {% endfor %}
+    </select>
+    <ul id="collaborator-groups-selected" class="collaborator-groups-selected"></ul>
+</div>
+<style>
+    .collaborator-groups-selected {
+        margin: 5px 0 0 1rem !important;
+        padding: 5px;
+        list-style: none;
+    }
+    .collaborator-groups-selected .fa-check {
+        color: #999;
+        font-size: 0.8em;
+        margin-right: 3px;
+    }
+    .collaborator-groups-selected:empty {
+        display: none;
+    }
+</style>
+<script>
+    // bootstrap-select triggers "change" through jQuery,
+    // so the handler is bound with jQuery after the page is loaded.
+    window.addEventListener('load', function () {
+        var $select = $('#id_resource-collaborator_groups');
+        var $list = $('#collaborator-groups-selected');
+
+        function renderSelected() {
+            $list.empty();
+            $select.find('option:selected').each(function () {
+                $('<li>')
+                    .append('<i class="fa fa-check" aria-hidden="true"></i> ')
+                    .append(document.createTextNode($(this).text().trim()))
+                    .appendTo($list);
+            });
+        }
+
+        $select.on('change changed.bs.select', renderSelected);
+        renderSelected();
+    });
+</script>
