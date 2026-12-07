@@ -56,11 +56,12 @@
                     ${card.avatar ? `<img src="${card.avatar}" alt="${card.username}" class="gn-card-author-image">` : ''}
                     <a target="_self" href="${card.ownerHref}">${card.username}</a>
                     ${card.groupName ? `<span>from</span> <a href="${card.groupHref}">${card.groupName}</a>` : ''}
+                    ${card.collaborators ? `<span style="margin-left: 3px;">with</span> ${card.collaborators}` : ''}
                   </p>
-                  <div class="gn-card-actions">
-                    <div class="gn-card-view-editor">
-                      <a target="_self" href="${card.viewHref}" class="btn btn-primary"><span>View</span></a>
-                    </div>
+                </div>
+                <div class="gn-card-actions">
+                  <div class="gn-card-view-editor">
+                    <a target="_self" href="${card.viewHref}" class="btn btn-primary"><span>View</span></a>
                   </div>
                 </div>
               </div>
@@ -75,6 +76,7 @@
     var owner = resource.owner || {};
     var group = resource.group || {};
     var groupName = (group.group_profile && group.group_profile.title) || group.title || group.name;
+    var collaboratorGroups = resource.collaborator_groups || [];
 
     return cardTemplate({
       detailHref: escapeHtml(catalogueHref('/detail/' + type + '/' + resource.pk)),
@@ -88,6 +90,10 @@
       ownerHref: escapeHtml(catalogueHref('/search/?filter%7Bowner.username.in%7D=' + encodeURIComponent(owner.username || ''))),
       groupName: groupName ? escapeHtml(groupName) : '',
       groupHref: group.name ? '/groups/group/' + encodeURIComponent(group.name) + '/' : '',
+      collaborators: collaboratorGroups.map(function (collaborator) {
+        return '<a href="/groups/group/' + encodeURIComponent(collaborator.name) + '/">' +
+          escapeHtml(collaborator.title || collaborator.name) + '</a>';
+      }).join(', '),
       viewHref: escapeHtml(resource.detail_url)
     });
   }
