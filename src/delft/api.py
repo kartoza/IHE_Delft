@@ -1,5 +1,8 @@
 import logging
 
+from django.db.models import Q
+
+from delft.collaborator_groups import group_or_collaborator_query
 from delft.serializer import (
     GroupProfileSerializerWithCount,
     HierarchicalKeywordSerializerByParent
@@ -94,21 +97,69 @@ class KeywordsFilter(BaseFilterBackend):
 
 
 class ByProfileFilter(BaseFilterBackend):
-    """Filter resource by accessed profile."""
+    """Filter resource by accessed profile.
+
+    Includes resources where the profile is a collaborator group.
+    """
 
     def filter_queryset(self, request, queryset, view):
         for key in request.query_params.keys():
             if key == 'by-profile':
                 if not request.user.is_staff:
+                    group_ids = GroupProfile.groups_for_user(
+                        request.user
+                    ).values_list('group')
                     queryset = queryset.filter(
-                        group__in=GroupProfile.groups_for_user(
-                            request.user
-                        ).values_list('group')
-                    )
+                        Q(group__in=group_ids) |
+                        Q(
+                            resourcebaseextension__collaborator_groups__in=(
+                                group_ids
+                            )
+                        )
+                    ).distinct()
         return queryset
 
 
-class ResourceBaseViewSetWithKeywords(ResourceBaseViewSet):
+class GroupWithCollaboratorsMixin:
+    """Make filter{group.name.in} and filter{group.name} also match
+    the collaborator groups of a resource."""
+
+    GROUP_FILTER_SPECS = ('group.name.in', 'group.name')
+
+    def _requested_group_names(self, request):
+        names = []
+        for spec in self.GROUP_FILTER_SPECS:
+            for key in (f'filter{{{spec}}}', f'filter{{{spec}}}[]'):
+                for value in request.query_params.getlist(key):
+                    names += [
+                        name.strip() for name in value.split(',')
+                        if name.strip()
+                    ]
+        return names
+
+    def get_request_feature(self, name):
+        feature = super().get_request_feature(name)
+        if name == self.FILTER and isinstance(feature, dict):
+            feature = {
+                spec: value for spec, value in feature.items()
+                if spec not in self.GROUP_FILTER_SPECS
+            }
+        return feature
+
+    def get_extra_filters(self, request):
+        extra_filters = super().get_extra_filters(request)
+        names = self._requested_group_names(request)
+        if names:
+            query = group_or_collaborator_query(names)
+            extra_filters = query if not extra_filters else (
+                extra_filters & query
+            )
+        return extra_filters
+
+
+class ResourceBaseViewSetWithKeywords(
+    GroupWithCollaboratorsMixin, ResourceBaseViewSet
+):
     """API endpoint that allows base resources to be viewed or edited."""
 
     filter_backends = [
@@ -118,7 +169,7 @@ class ResourceBaseViewSetWithKeywords(ResourceBaseViewSet):
     ]
 
 
-class DocumentViewSetWithProfile(DocumentViewSet):
+class DocumentViewSetWithProfile(GroupWithCollaboratorsMixin, DocumentViewSet):
     """API endpoint that allows base resources to be viewed or edited."""
 
     filter_backends = [

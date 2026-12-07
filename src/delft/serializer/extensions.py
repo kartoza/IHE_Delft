@@ -1,5 +1,6 @@
 import logging
 
+from delft.collaborator_groups import group_or_collaborator_query
 from geonode.base.api.serializers import (
     HierarchicalKeywordSerializer, GroupProfileSerializer
 )
@@ -26,10 +27,11 @@ class GroupProfileSerializerWithCount(GroupProfileSerializer):
         data = super().to_representation(instance)
         if not isinstance(data, int):
             try:
-                count_filter = {'group': instance.group}
                 data['count'] = get_resources_with_perms(
                     request.user, filter_options
-                ).filter(**count_filter).count()
+                ).filter(
+                    group_or_collaborator_query([instance.group.name])
+                ).distinct().count()
             except (TypeError, NoReverseMatch) as e:
                 logger.exception(e)
         return data

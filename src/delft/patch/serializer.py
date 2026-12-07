@@ -6,6 +6,9 @@ from geonode.base.api.serializers import (
     SimpleRegionSerializer, ResourceBaseSerializer
 )
 from geonode.geoapps.api.serializers import GeoAppSerializer
+from geonode.groups.models import GroupProfile
+
+from delft.collaborator_groups import get_collaborator_groups
 
 
 def region_to_representation(self, instance):
@@ -32,6 +35,17 @@ def resource_base_to_representation(self, instance):
         data['group']['title'] = instance.group.groupprofile.title
     except Exception:
         pass
+    data['collaborator_groups'] = [
+        {
+            'pk': profile.group_id,
+            'name': profile.group.name,
+            'title': profile.title,
+            'slug': profile.slug,
+        }
+        for profile in GroupProfile.objects.filter(
+            group__in=get_collaborator_groups(instance)
+        ).select_related('group').order_by('title')
+    ]
     return data
 
 

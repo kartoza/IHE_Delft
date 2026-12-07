@@ -1,7 +1,7 @@
 from django.db import models
 
 from geonode.base.models import HierarchicalKeyword, Region, ResourceBase
-from geonode.groups.models import GroupProfile
+from geonode.groups.models import GroupProfile, Group
 
 
 class _ResourceExtension(models.Model):
@@ -87,6 +87,12 @@ class ResourceBaseExtension(models.Model):
             'If there are outputs that are outputs that has order number, '
             'the order for those outputs are using name.'
         )
+    )
+    collaborator_groups = models.ManyToManyField(
+        Group,
+        blank=True,
+        related_name="collaborated_resources",
+        help_text="Other groups collaborating on this output.",
     )
 
     def __str__(self):
