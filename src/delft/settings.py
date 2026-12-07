@@ -263,3 +263,10 @@ if SENTRY_DSN:
         # profiles_sample_rate was removed in sentry-sdk 3.x
         # (it raises "Unknown option"), so profiling is not configured here.
     )
+
+# -----------------------------------------------------------
+# REFERRER POLICY
+# -----------------------------------------------------------
+SECURE_REFERRER_POLICY = os.getenv(
+    'SECURE_REFERRER_POLICY', 'strict-origin-when-cross-origin'
+)
