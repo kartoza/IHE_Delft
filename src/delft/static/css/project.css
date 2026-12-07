@@ -798,3 +798,25 @@ form .row {
 .msgapi .ms-geostory-navigation .btn-default:hover {
     outline: unset !important;
 }
+
+/* Share dialog: main group & collaborator badges */
+.gn-share-permissions-name .delft-share-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1.6;
+    white-space: nowrap;
+    vertical-align: middle;
+    color: #fff;
+}
+
+.gn-share-permissions-name .delft-share-badge-main {
+    background-color: #3466a3;
+}
+
+.gn-share-permissions-name .delft-share-badge-collaborator {
+    background-color: #5c8a3a;
+}

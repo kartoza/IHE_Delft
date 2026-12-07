@@ -22,6 +22,8 @@ from django.conf.urls.i18n import i18n_patterns
 from dynamic_rest import routers
 from geonode.urls import urlpatterns, url, include
 
+from delft.views import metadata as metadata_views
+
 from delft.api import (
     GroupViewSetWithCount,
     HierarchicalKeywordAutocompleteByParent,
@@ -59,6 +61,47 @@ urlpatterns = i18n_patterns(
         name='preferences'
     ),
 ) + [
+                  # Metadata views that also save collaborator groups
+                  url(
+                      r'^datasets/(?P<layername>[^/]*)/metadata$',
+                      metadata_views.dataset_metadata,
+                      name='dataset_metadata'
+                  ),
+                  url(
+                      r'^datasets/(?P<layername>[^/]*)/metadata_advanced$',
+                      metadata_views.dataset_metadata_advanced,
+                      name='dataset_metadata_advanced'
+                  ),
+                  url(
+                      r'^documents/(?P<docid>\d+)/metadata$',
+                      metadata_views.document_metadata,
+                      name='document_metadata'
+                  ),
+                  url(
+                      r'^documents/(?P<docid>\d+)/metadata_advanced$',
+                      metadata_views.document_metadata_advanced,
+                      name='document_metadata_advanced'
+                  ),
+                  url(
+                      r'^maps/(?P<mapid>[^/]+)/metadata$',
+                      metadata_views.map_metadata,
+                      name='map_metadata'
+                  ),
+                  url(
+                      r'^maps/(?P<mapid>[^/]+)/metadata_advanced$',
+                      metadata_views.map_metadata_advanced,
+                      name='map_metadata_advanced'
+                  ),
+                  url(
+                      r'^apps/(?P<geoappid>\d+)/metadata$',
+                      metadata_views.geoapp_metadata,
+                      name='geoapp_metadata'
+                  ),
+                  url(
+                      r'^apps/(?P<geoappid>\d+)/metadata_advanced$',
+                      metadata_views.geoapp_metadata_advanced,
+                      name='geoapp_metadata_advanced'
+                  ),
                   url('^groups/', include('delft.patch.groups.urls')),
                   url('^api/v2/', include(router.urls)),
                   url(

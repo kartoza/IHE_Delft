@@ -382,6 +382,7 @@ span.grippy::after {
                                         </select>
                                     </div>
                                   {% endblock map_group %}
+                                    {% include 'layouts/collaborator_groups_input.html' %}
                                     {% block map_keywords %}
                                     <div class="col-lg-12 resource-keywords">
                                         <span><label for="{{ map_form.date_type|id }}">{{ map_form.keywords.label }}</label></span>

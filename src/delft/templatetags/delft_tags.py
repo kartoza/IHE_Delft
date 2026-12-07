@@ -4,6 +4,9 @@ from functools import lru_cache
 
 from django import template
 
+from delft.collaborator_groups import (
+    get_collaborator_group_choices, get_collaborator_groups
+)
 from delft.models import (
     RegionExtension, GroupProfileExtension
 )
@@ -20,6 +23,32 @@ def get_group_profiles(context):
             featured=True
         ).values_list('group_profile_id', flat=True)
     ).order_by('title')
+
+
+@register.simple_tag(takes_context=True)
+def collaborator_group_options(context, resource):
+    """Return collaborator group choices with selected flag."""
+    selected_ids = set(
+        get_collaborator_groups(resource).values_list("id", flat=True)
+    )
+    return [
+        {
+            "id": group.id,
+            "title": group.groupprofile.title,
+            "selected": group.id in selected_ids,
+        }
+        for group in get_collaborator_group_choices().select_related(
+            "groupprofile"
+        )
+    ]
+
+
+@register.simple_tag(takes_context=True)
+def collaborator_groups(context, resource):
+    """Return group profiles of collaborator groups of a resource."""
+    return GroupProfile.objects.filter(
+        group__in=get_collaborator_groups(resource)
+    ).order_by("title")
 
 
 @register.simple_tag(takes_context=True)

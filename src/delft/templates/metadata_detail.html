@@ -177,6 +177,15 @@
         <dt>{% trans "Group" %}</dt>
         <dd><a href="{% url 'group_activity' resource.group.name %}">{{ group }}</a> </dd>
         {% endif %}
+        {% collaborator_groups resource as resource_collaborator_groups %}
+        {% if resource_collaborator_groups %}
+        <dt>{% trans "Collaborator groups" %}</dt>
+        <dd>
+          {% for profile in resource_collaborator_groups %}
+          <a href="{% url 'group_detail' profile.slug %}">{{ profile.title }}</a>{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </dd>
+        {% endif %}
         {% endblock group %}
 
         {% block doi %}
