@@ -260,3 +260,10 @@ if SENTRY_DSN:
         # We recommend adjusting this value in production.
         profiles_sample_rate=1.0,
     )
+
+# -----------------------------------------------------------
+# REFERRER POLICY
+# -----------------------------------------------------------
+SECURE_REFERRER_POLICY = os.getenv(
+    'SECURE_REFERRER_POLICY', 'strict-origin-when-cross-origin'
+)
