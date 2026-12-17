@@ -1,8 +1,9 @@
+from avatar.templatetags.avatar_tags import avatar_url
 from delft.utils import is_user_able_to_add
 from django import template
+from django.conf import settings
 from django.utils.safestring import mark_safe
 from geonode.base.models import Configuration
-from geonode_mapstore_client.templatetags.get_menu_json import get_user_menu
 
 register = template.Library()
 
@@ -61,6 +62,120 @@ def _is_logged_in(context):
         req = context['request']
         return req.user.is_authenticated
     return False
+
+
+def get_user_menu(context):
+    """User menu of the navbar.
+
+    Copied from geonode-mapstore-client 4.0.3 (get_menu_json.get_user_menu),
+    the client of GeoNode 5 does not provide it anymore.
+    """
+    is_mobile = _is_mobile_device(context)
+    try:
+        user = context.get('request').user
+    except AttributeError:
+        user = None
+
+    if not user or not user.is_authenticated:
+        return [
+            {
+                "label": "Register",
+                "type": "link",
+                "href": "/account/signup/?next=/"
+            } if (
+                settings.ACCOUNT_OPEN_SIGNUP and
+                not Configuration.load().read_only
+            ) else None,
+            {
+                "label": "Sign in",
+                "type": "link",
+                "href": "/account/login/?next=/"
+            },
+        ]
+
+    divider = {
+        "type": "divider"
+    }
+
+    profile_link = {
+        "type": "link",
+        "href": user.get_absolute_url(),
+        "label": "Profile"
+    }
+
+    logout = {
+        "type": "link",
+        "href": "/account/logout/?next=/",
+        "label": "Log out"
+    }
+
+    if is_mobile:
+        return [
+            {
+                "image": avatar_url(user),
+                "type": "dropdown",
+                "className": "gn-user-menu-dropdown",
+                "items": [
+                    profile_link,
+                    divider,
+                    logout
+                ]
+            }
+        ]
+
+    profile = {
+        "image": avatar_url(user),
+        "type": "dropdown",
+        "className": "gn-user-menu-dropdown",
+        "items": [
+            profile_link,
+            {
+                "type": "link",
+                "href": "/social/recent-activity",
+                "label": "Recent activity"
+            },
+            {
+                "type": "link",
+                "href": "/catalogue/#/search/?f=favorite",
+                "label": "Favorites"
+            },
+            {
+                "type": "link",
+                "href": "/messages/inbox/",
+                "label": "Inbox"
+            },
+            divider,
+        ]
+    }
+    general = [
+        {
+            "type": "link",
+            "href": "/help/",
+            "label": "Help"
+        },
+        divider,
+        logout
+    ]
+    admin_only = [
+        {
+            "type": "link",
+            "href": "/admin/",
+            "label": "Admin"
+        },
+        {
+            "type": "link",
+            "href": "/geoserver/",
+            "label": "GeoServer"
+        },
+        divider
+    ] + general
+
+    if user.is_superuser:
+        profile['items'].extend(admin_only)
+    else:
+        profile['items'].extend(general)
+
+    return [profile]
 
 
 @register.simple_tag(

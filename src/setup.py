@@ -19,9 +19,7 @@
 #########################################################################
 import os
 
-from distutils.core import setup
-
-from setuptools import find_packages
+from setuptools import find_packages, setup
 
 
 def read(*rnames):
@@ -43,8 +41,5 @@ setup(
     keywords="delft geonode django",
     url='https://github.com/delft/delft',
     packages=find_packages(),
-    dependency_links=[
-        "git+https://github.com/GeoNode/geonode.git#egg=geonode"
-    ],
     include_package_data=True,
 )

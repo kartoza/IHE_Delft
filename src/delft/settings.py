@@ -22,8 +22,6 @@
 import ast
 import os
 
-import sentry_sdk
-
 try:
     from urllib.parse import urlparse, urlunparse
     from urllib.request import urlopen, Request
@@ -63,6 +61,7 @@ if PROJECT_NAME not in INSTALLED_APPS:
         PROJECT_NAME,
         'easy_thumbnails',
         'filer',
+        'django_celery_beat',
     )
 
 # Location of url mappings
@@ -133,17 +132,6 @@ LOGGING = {
             "handlers": ["console"], "level": "DEBUG", },
     },
 }
-
-CENTRALIZED_DASHBOARD_ENABLED = ast.literal_eval(
-    os.getenv('CENTRALIZED_DASHBOARD_ENABLED', 'False')
-)
-if CENTRALIZED_DASHBOARD_ENABLED and USER_ANALYTICS_ENABLED and 'geonode_logstash' not in INSTALLED_APPS:
-    INSTALLED_APPS += ('geonode_logstash',)
-
-    CELERY_BEAT_SCHEDULE['dispatch_metrics'] = {
-        'task': 'geonode_logstash.tasks.dispatch_metrics',
-        'schedule': 3600.0,
-    }
 
 LDAP_ENABLED = ast.literal_eval(os.getenv('LDAP_ENABLED', 'False'))
 if LDAP_ENABLED and 'geonode_ldap' not in INSTALLED_APPS:
@@ -249,18 +237,6 @@ FILER_STORAGES = {
         },
     },
 }
-
-# -----------------------------------------------------------
-# SENTRY
-# -----------------------------------------------------------
-SENTRY_DSN = os.getenv('SENTRY_DSN', None)
-if SENTRY_DSN:
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        # Set traces_sample_rate to 1.0 to capture 100%
-        # of transactions for tracing.
-        traces_sample_rate=1.0,
-    )
 
 # -----------------------------------------------------------
 # REFERRER POLICY
