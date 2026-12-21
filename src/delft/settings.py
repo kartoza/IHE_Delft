@@ -260,7 +260,11 @@ SECURE_REFERRER_POLICY = os.getenv(
 # FACETS (catalogue filters)
 # -----------------------------------------------------------
 FACET_PROVIDERS = [
-    provider for provider in FACET_PROVIDERS
+    # Group facet labelled "Projects"
+    {**provider, 'class': 'delft.facets.ProjectFacetProvider'}
+    if provider['class'] == 'geonode.facets.providers.group.GroupFacetProvider'
+    else provider
+    for provider in FACET_PROVIDERS
     if provider['class'] not in (
         'geonode.facets.providers.category.CategoryFacetProvider',
         'geonode.facets.providers.keyword.KeywordFacetProvider',

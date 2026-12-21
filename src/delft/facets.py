@@ -15,12 +15,46 @@ from geonode.facets.models import (
     FACET_TYPE_KEYWORD,
     FacetProvider
 )
+from geonode.facets.providers.group import GroupFacetProvider
 from geonode.facets.views import GetFacetView, ListFacetsView
 from geonode.security.utils import get_visible_resources
 
 logger = logging.getLogger(__name__)
 
 OTHER_PARENT = '_other'
+
+
+class ProjectFacetProvider(GroupFacetProvider):
+    """Group facet labelled "Projects", items labelled with the
+    group profile title (like the GeoNode 4 Delft client)."""
+
+    def get_info(self, lang='en', **kwargs) -> dict:
+        info = super().get_info(lang=lang, **kwargs)
+        info['label'] = _('Projects')
+        return info
+
+    @staticmethod
+    def _use_titles(topics):
+        from geonode.groups.models import GroupProfile
+        titles = dict(
+            GroupProfile.objects.filter(
+                group_id__in=[t['key'] for t in topics]
+            ).values_list('group_id', 'title')
+        )
+        for topic in topics:
+            topic['label'] = titles.get(topic['key']) or topic['label']
+        return topics
+
+    def get_facet_items(self, queryset, *args, **kwargs):
+        cnt, topics = super().get_facet_items(queryset, *args, **kwargs)
+        return cnt, self._use_titles(topics)
+
+    def get_topics(self, keys, lang='en', **kwargs):
+        return self._use_titles(super().get_topics(keys, lang, **kwargs))
+
+    @classmethod
+    def register(cls, registry, **kwargs) -> None:
+        registry.register_facet_provider(cls(**kwargs))
 
 
 class KeywordParentFacetProvider(FacetProvider):
