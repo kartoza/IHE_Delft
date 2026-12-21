@@ -264,6 +264,7 @@ FACET_PROVIDERS = [
     if provider['class'] not in (
         'geonode.facets.providers.category.CategoryFacetProvider',
         'geonode.facets.providers.keyword.KeywordFacetProvider',
+        'geonode.facets.providers.users.OwnerFacetProvider',
     )
 ] + [
     {
