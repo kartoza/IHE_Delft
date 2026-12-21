@@ -56,6 +56,15 @@ WSGI_APPLICATION = "{}.wsgi.application".format(PROJECT_NAME)
 # http://www.i18nguy.com/unicode/language-identifiers.html
 LANGUAGE_CODE = os.getenv('LANGUAGE_CODE', "en")
 
+# Dutch as language
+from geonode.base import enumerations as _enumerations  # noqa: E402
+
+if 'dut' not in dict(_enumerations.ALL_LANGUAGES):
+    _languages = list(_enumerations.ALL_LANGUAGES)
+    _index = [code for code, _ in _languages].index('dan') + 1
+    _languages.insert(_index, ('dut', 'Dutch'))
+    _enumerations.ALL_LANGUAGES = tuple(_languages)
+
 if PROJECT_NAME not in INSTALLED_APPS:
     INSTALLED_APPS += (
         PROJECT_NAME,
