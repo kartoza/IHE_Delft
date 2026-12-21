@@ -45,8 +45,17 @@ class ProjectFacetProvider(GroupFacetProvider):
             topic['label'] = titles.get(topic['key']) or topic['label']
         return topics
 
-    def get_facet_items(self, queryset, *args, **kwargs):
-        cnt, topics = super().get_facet_items(queryset, *args, **kwargs)
+    def get_facet_items(self, queryset, *args, topic_contains=None, **kwargs):
+        # Delft: search projects by title, not by group name (IHE_Delft#44)
+        if topic_contains:
+            from geonode.groups.models import GroupProfile
+            group_ids = GroupProfile.objects.filter(
+                title__icontains=topic_contains
+            ).values_list('group_id', flat=True)
+            queryset = queryset.filter(group__id__in=list(group_ids))
+        cnt, topics = super().get_facet_items(
+            queryset, *args, topic_contains=None, **kwargs
+        )
         return cnt, self._use_titles(topics)
 
     def get_topics(self, keys, lang='en', **kwargs):
