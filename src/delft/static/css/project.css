@@ -653,6 +653,36 @@ form .row {
   border-color: var(--primary);
 }
 
+/* Resource card: description and "<owner> from <project> with <collaborators>" */
+/* GeoNode breaks the text anywhere (word-break: break-all), break between words */
+.msgapi .ms-text {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.msgapi .gn-resource-page-catalog .ms-resource-card-type-grid .ms-resource-card-img {
+  height: auto;
+  aspect-ratio: 7 / 4;
+}
+
+.ms-resource-card .ms-resource-card-abstract {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ms-resource-card .ms-resource-card-row-origin {
+  line-height: 1.5;
+}
+
+.ms-resource-card .ms-resource-card-row-origin .ms-resource-icon-logo {
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  vertical-align: text-bottom;
+}
+
 /* -------------- HOME TAGS --------------- */
 .gn-home-section {
   padding-bottom: 50px;
@@ -794,7 +824,6 @@ form .row {
   font-weight: 700 !important;
 }
 
-.msgapi .ms-thumbnail,
 .gn-resource-card .card-img-top {
   aspect-ratio: 7 / 4;
   height: unset !important;

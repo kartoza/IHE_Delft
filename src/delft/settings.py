@@ -256,6 +256,13 @@ FILER_STORAGES = {
 SECURE_REFERRER_POLICY = os.getenv(
     'SECURE_REFERRER_POLICY', 'strict-origin-when-cross-origin'
 )
+
+# Other origins allowed to send POST requests
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
 # -----------------------------------------------------------
 # FACETS (catalogue filters)
 # -----------------------------------------------------------
