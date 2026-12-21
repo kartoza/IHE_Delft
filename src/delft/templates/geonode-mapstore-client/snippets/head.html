@@ -1,0 +1,12 @@
+{% extends 'geonode-mapstore-client/snippets/head.html' %}
+{% load static %}
+{% load delft_tags %}
+
+{% block favicon %}
+    <link rel="shortcut icon" href="{% static 'img/favicon.ico' %}"/>
+{% endblock favicon %}
+
+{% block extras %}
+    <link href="{% static 'css/project.css' %}?v={% delft_version %}" rel="stylesheet" />
+    <link href="{% static 'css/geostory.css' %}?v={% delft_version %}" rel="stylesheet" />
+{% endblock extras %}

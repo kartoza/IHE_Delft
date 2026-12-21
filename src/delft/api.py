@@ -8,19 +8,12 @@ from delft.serializer import (
     HierarchicalKeywordSerializerByParent
 )
 from delft.utils import is_user_filer_url
-from dynamic_rest.filters import DynamicFilterBackend, DynamicSortingFilter
-from geonode.base.api.filters import (
-    DynamicSearchFilter, ExtentFilter, FavoriteFilter
-)
-from geonode.base.api.permissions import ResourceBasePermissionsFilter
 from geonode.base.api.views import (
     HierarchicalKeywordViewSet, ResourceBaseViewSet, GroupViewSet
 )
 from geonode.base.models import HierarchicalKeyword
 from geonode.base.views import HierarchicalKeywordAutocomplete
-from geonode.documents.api.views import (
-    DocumentViewSet, DocumentPermissionsFilter
-)
+from geonode.documents.api.views import DocumentViewSet
 from geonode.groups.models import GroupProfile
 from rest_framework.filters import BaseFilterBackend
 from rest_framework.response import Response
@@ -137,9 +130,9 @@ class GroupWithCollaboratorsMixin:
                     ]
         return names
 
-    def get_request_feature(self, name):
-        feature = super().get_request_feature(name)
-        if name == self.FILTER and isinstance(feature, dict):
+    def get_request_feature(self, name, raw=False):
+        feature = super().get_request_feature(name, raw=raw)
+        if name == self.FILTER and not raw and isinstance(feature, dict):
             feature = {
                 spec: value for spec, value in feature.items()
                 if spec not in self.GROUP_FILTER_SPECS
@@ -163,19 +156,14 @@ class ResourceBaseViewSetWithKeywords(
     """API endpoint that allows base resources to be viewed or edited."""
 
     filter_backends = [
-        DynamicFilterBackend, DynamicSortingFilter, DynamicSearchFilter,
-        ExtentFilter, ResourceBasePermissionsFilter, FavoriteFilter,
-        KeywordsFilter, ByProfileFilter
+        *ResourceBaseViewSet.filter_backends, KeywordsFilter, ByProfileFilter
     ]
 
 
 class DocumentViewSetWithProfile(GroupWithCollaboratorsMixin, DocumentViewSet):
     """API endpoint that allows base resources to be viewed or edited."""
 
-    filter_backends = [
-        DynamicFilterBackend, DynamicSortingFilter, DynamicSearchFilter,
-        ExtentFilter, DocumentPermissionsFilter, ByProfileFilter
-    ]
+    filter_backends = [*DocumentViewSet.filter_backends, ByProfileFilter]
 
 
 class UserFilerUrlAPI(APIView):

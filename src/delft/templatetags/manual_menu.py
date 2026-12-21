@@ -136,7 +136,7 @@ def get_user_menu(context):
             },
             {
                 "type": "link",
-                "href": "/catalogue/#/search/?f=favorite",
+                "href": "/all#/?f=favorite",
                 "label": "Favorites"
             },
             {
@@ -197,7 +197,7 @@ def get_project_base_left_topbar_menu(context):
             "items": [
                 {
                     "type": "link",
-                    "href": "/catalogue/#/search/",
+                    "href": "/all",
                     "label": "Search Outputs"
                 },
                 {
@@ -209,12 +209,12 @@ def get_project_base_left_topbar_menu(context):
         },
         {
             "type": "link",
-            "href": "/catalogue/#/search/?f=geostory",
+            "href": "/geostories",
             "label": "Stories"
         },
         {
             "type": "link",
-            "href": "/catalogue/#/search/?f=featured",
+            "href": "/all#/?f=featured",
             "label": "Featured"
         },
         {
