@@ -485,6 +485,11 @@ form .row {
   color: var(--primaryBold);
 }
 
+.msgapi .btn.focus,
+.msgapi .btn:focus {
+  box-shadow: unset;
+}
+
 .msgapi body,
 [data-ms2-container] {
   font-family: sans-serif !important;
