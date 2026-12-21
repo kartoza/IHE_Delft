@@ -79,14 +79,17 @@ class HierarchicalKeywordViewSetByParent(HierarchicalKeywordViewSet):
 
 
 class KeywordsFilter(BaseFilterBackend):
-    """Filter resource by the keywords."""
+    """Filter resource by the keywords of a keyword category."""
 
     def filter_queryset(self, request, queryset, view):
+        filtered = False
         for key in request.query_params.keys():
             if 'keywords{' in key:
-                keywords = request.GET.getlist(key, [])
-                queryset = queryset.filter(keywords__slug__in=keywords)
-        return queryset
+                keywords = request.query_params.getlist(key, [])
+                if keywords:
+                    queryset = queryset.filter(keywords__slug__in=keywords)
+                    filtered = True
+        return queryset.distinct() if filtered else queryset
 
 
 class ByProfileFilter(BaseFilterBackend):

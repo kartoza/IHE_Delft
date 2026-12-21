@@ -256,3 +256,18 @@ FILER_STORAGES = {
 SECURE_REFERRER_POLICY = os.getenv(
     'SECURE_REFERRER_POLICY', 'strict-origin-when-cross-origin'
 )
+# -----------------------------------------------------------
+# FACETS (catalogue filters)
+# -----------------------------------------------------------
+FACET_PROVIDERS = [
+    provider for provider in FACET_PROVIDERS
+    if provider['class'] not in (
+        'geonode.facets.providers.category.CategoryFacetProvider',
+        'geonode.facets.providers.keyword.KeywordFacetProvider',
+    )
+] + [
+    {
+        'class': 'delft.facets.KeywordParentFacetProvider',
+        'config': {'order': 10, 'type': 'select'}
+    },
+]

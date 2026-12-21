@@ -32,6 +32,7 @@ from delft.api import (
     DocumentViewSetWithProfile,
     UserFilerUrlAPI
 )
+from delft.facets import DelftGetFacetView, DelftListFacetsView
 
 
 router = routers.DynamicRouter()
@@ -56,6 +57,16 @@ urlpatterns = i18n_patterns(
                   # TODO: collaborator groups in the metadata editor of GeoNode 5
                   #  (the metadata views of GeoNode 4 have been removed).
                   re_path('^groups/', include('delft.patch.groups.urls')),
+                  re_path(
+                      r'^api/v2/facets$',
+                      DelftListFacetsView.as_view(),
+                      name='list_facets'
+                  ),
+                  re_path(
+                      r'^api/v2/facets/(?P<facet>[^/]+)$',
+                      DelftGetFacetView.as_view(),
+                      name='get_facet'
+                  ),
                   re_path('^api/v2/', include(router.urls)),
                   re_path(
                       r'^autocomplete_hierachical_keyword_child/$',
