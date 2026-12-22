@@ -1,0 +1,151 @@
+{% load i18n delft_tags %}
+{% comment %}
+  Delft: metadata view (View Metadata, /metadata/<pk>) as the Info table of
+  GeoNode 4 Delft, instead of the metadata groups of GeoNode 5.1.
+  Opened in an iframe, so the links open in the main window (target="_top").
+{% endcomment %}
+{% metadata_info resource as info %}
+<div class="gn-metadata-view delft-metadata-view">
+    <table class="delft-metadata-table">
+        <tbody>
+        <tr>
+            <th>{% trans "Title" %}</th>
+            <td>{{ resource.title }}</td>
+        </tr>
+        {% if info.project %}
+            <tr>
+                <th>{% trans "Project" %}</th>
+                <td><a href="/groups/group/{{ info.project.slug }}/" target="_top">{{ info.project.title }}</a></td>
+            </tr>
+        {% endif %}
+        {% if info.collaborators %}
+            <tr>
+                <th>{% trans "Collaborator project" %}</th>
+                <td>
+                    {% for group in info.collaborators %}
+                        <div><a href="/groups/group/{{ group.slug }}/" target="_top">{{ group.title }}</a></div>
+                    {% endfor %}
+                </td>
+            </tr>
+        {% endif %}
+        {% if resource.abstract %}
+            <tr>
+                <th>{% trans "Abstract" %}</th>
+                <td>
+                    {{ resource.abstract|paragraphs }}
+                </td>
+            </tr>
+        {% endif %}
+        {% if resource.date %}
+            <tr>
+                <th>{% trans "Published" %}</th>
+                <td>{{ resource.date|date:"F jS Y" }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.created %}
+            <tr>
+                <th>{% trans "Created" %}</th>
+                <td>{{ resource.created|date:"F jS Y" }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.last_updated %}
+            <tr>
+                <th>{% trans "Last Modified" %}</th>
+                <td>{{ resource.last_updated|date:"F jS Y" }}</td>
+            </tr>
+        {% endif %}
+        <tr>
+            <th>{% trans "Resource Type" %}</th>
+            <td><a href="{{ info.resource_type_url }}" target="_top">{{ resource.resource_type }}</a></td>
+        </tr>
+        {% if info.regions %}
+            <tr>
+                <th>{% trans "Regions" %}</th>
+                <td>
+                    {% for chain in info.regions %}
+                        <div>{% for region in chain %}<a href="{{ region.url }}" target="_top">{{ region.name }}</a>{% if not forloop.last %} -&gt; {% endif %}{% endfor %}</div>
+                    {% endfor %}
+                </td>
+            </tr>
+        {% endif %}
+        {% for group in info.keyword_groups %}
+            <tr>
+                <th>{% trans group.label %}</th>
+                <td>{% for keyword in group.keywords %}<a href="{{ keyword.url }}" target="_top">{{ keyword.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            </tr>
+        {% endfor %}
+        {% if info.pocs %}
+            <tr>
+                <th>{% trans "Point of Contact" %}</th>
+                <td>{% for poc in info.pocs %}<a href="/people/profile/{{ poc.username }}/" target="_top">{{ poc.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            </tr>
+        {% endif %}
+        {% if resource.license %}
+            <tr>
+                <th>{% trans "License" %}</th>
+                <td>{{ resource.license.name_long|default:resource.license.name }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.attribution %}
+            <tr>
+                <th>{% trans "Attribution" %}</th>
+                <td>{{ resource.attribution|paragraphs }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.restriction_code_type %}
+            <tr>
+                <th>{% trans "Restriction" %}</th>
+                <td>{{ resource.restriction_code_type.identifier }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.edition %}
+            <tr>
+                <th>{% trans "Edition" %}</th>
+                <td>{{ resource.edition }}</td>
+            </tr>
+        {% endif %}
+        {% if info.maintenance_frequency %}
+            <tr>
+                <th>{% trans "Maintenance Frequency" %}</th>
+                <td>{{ info.maintenance_frequency }}</td>
+            </tr>
+        {% endif %}
+        {% if info.language %}
+            <tr>
+                <th>{% trans "Language" %}</th>
+                <td>{{ info.language }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.purpose %}
+            <tr>
+                <th>{% trans "Purpose" %}</th>
+                <td>{{ resource.purpose|paragraphs }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.data_quality_statement %}
+            <tr>
+                <th>{% trans "Data Quality" %}</th>
+                <td>{{ resource.data_quality_statement|paragraphs }}</td>
+            </tr>
+        {% endif %}
+        {% if info.temporal_extent %}
+            <tr>
+                <th>{% trans "Temporal extent" %}</th>
+                <td>{{ info.temporal_extent }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.spatial_representation_type %}
+            <tr>
+                <th>{% trans "Spatial Representation Type" %}</th>
+                <td>{{ resource.spatial_representation_type.identifier }}</td>
+            </tr>
+        {% endif %}
+        {% if resource.supplemental_information %}
+            <tr>
+                <th>{% trans "Supplemental Information" %}</th>
+                <td>{{ resource.supplemental_information|paragraphs }}</td>
+            </tr>
+        {% endif %}
+        </tbody>
+    </table>
+</div>

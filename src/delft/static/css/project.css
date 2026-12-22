@@ -569,6 +569,55 @@ form .row {
   vertical-align: text-bottom;
 }
 
+.ms-details-panel > div.ms-text._padding-sm,
+.ms-details-info-field div:not([class]) {
+  white-space: pre-line;
+}
+
+/* Metadata view */
+.delft-metadata-view {
+  padding: 1rem 2rem 2rem;
+}
+
+.delft-metadata-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #ddd;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.delft-metadata-table th,
+.delft-metadata-table td {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid #ddd;
+  vertical-align: top;
+  text-align: left;
+}
+
+.delft-metadata-table th {
+  width: 25%;
+  font-weight: 700;
+  background-color: #f3f2f2;
+}
+
+.delft-metadata-table td {
+  overflow-wrap: anywhere;
+  background-color: #fff;
+}
+
+.delft-metadata-table td p {
+  margin: 0 0 0.75rem;
+}
+
+.delft-metadata-table td p:last-child {
+  margin-bottom: 0;
+}
+
+.delft-metadata-table td a {
+  color: var(--primary);
+}
+
 /* -------------- EMBEDDED RESOURCES --------------- */
 .gn-resources-embed {
   position: relative;

@@ -385,6 +385,18 @@ def statics(ctx):
 
 
 @task
+def loadthesauri(ctx):
+    print("**************************thesauri*******************************")
+    try:
+        ctx.run(
+            f"python manage.py thesaurus autoload --settings={_localsettings()}",
+            pty=True,
+        )
+    except Exception:
+        pass
+
+
+@task
 def prepare(ctx):
     print("**********************prepare fixture***************************")
     ctx.run("rm -rf /tmp/default_oauth_apps_docker.json", pty=True)
