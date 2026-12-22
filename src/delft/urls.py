@@ -33,6 +33,7 @@ from delft.api import (
     UserFilerUrlAPI
 )
 from delft.facets import DelftGetFacetView, DelftListFacetsView
+from delft.metadata.views import CollaboratorGroupsAutocomplete, KeywordsByParentAutocomplete
 
 
 router = routers.DynamicRouter()
@@ -72,6 +73,16 @@ urlpatterns = i18n_patterns(
                       r'^autocomplete_hierachical_keyword_child/$',
                       HierarchicalKeywordAutocompleteByParent.as_view(),
                       name='autocomplete_hierachical_keyword_child',
+                  ),
+                  re_path(
+                      r'^api/v2/metadata/autocomplete/delft-keywords/(?P<parent>[-\w]+)$',
+                      KeywordsByParentAutocomplete.as_view(),
+                      name='delft_metadata_autocomplete_keywords',
+                  ),
+                  re_path(
+                      r'^api/v2/metadata/autocomplete/delft-collaborator-groups$',
+                      CollaboratorGroupsAutocomplete.as_view(),
+                      name='delft_metadata_autocomplete_collaborator_groups',
                   ),
                   re_path(
                       r'^user-filer-url/$',

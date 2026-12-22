@@ -47,5 +47,10 @@ class AppConfig(BaseAppConfig):
 
         # Groups of the metadata editor (as the steps of GeoNode 4)
         from geonode.metadata.manager import metadata_manager
+        from delft.metadata.keywords import KeywordsHandler, HANDLER_ID as KEYWORDS_ID
         from delft.metadata.layout import LayoutHandler, LAYOUT_HANDLER_ORDER
+        from delft.metadata.project import ProjectHandler, HANDLER_ID as PROJECT_ID
+        # Fields of Delft: keyword per category (instead of hkeywords) and project
+        metadata_manager.add_handler(KEYWORDS_ID, KeywordsHandler)
+        metadata_manager.add_handler(PROJECT_ID, ProjectHandler)
         metadata_manager.add_handler('delft_layout', LayoutHandler, order=LAYOUT_HANDLER_ORDER)

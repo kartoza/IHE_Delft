@@ -574,6 +574,24 @@ form .row {
   white-space: pre-line;
 }
 
+/* Metadata editor: wider form (client _metadata.less uses 60ch) */
+.msgapi .gn-metadata-groups .gn-metadata-group:not(.gn-metadata-group-view) {
+  max-width: 100%;
+}
+
+/* Metadata editor: long values of a multi select stay on one line (ellipsis) */
+.gn-metadata-layout .Select--multi .Select-value {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: calc(100% - 10px);
+}
+
+.gn-metadata-layout .Select--multi .Select-value-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 /* Metadata view */
 .delft-metadata-view {
   padding: 1rem 2rem 2rem;
@@ -1034,6 +1052,15 @@ form .row {
   .msgapi .gn-search-bar {
     min-width: 500px;
   }
+}
+
+.gn-metadata-groups,
+.gn-metadata-list {
+  padding-top: 1rem !important;
+}
+
+.gn-metadata-group {
+  margin-bottom: 3rem;
 }
 
 .gn-metadata-group-title {
