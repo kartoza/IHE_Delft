@@ -1035,3 +1035,11 @@ form .row {
     min-width: 500px;
   }
 }
+
+.gn-metadata-group-title {
+  color: var(--primary);
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  font-weight: 700;
+  border-bottom: 1px solid #ddd;
+}

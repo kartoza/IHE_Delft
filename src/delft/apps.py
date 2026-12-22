@@ -44,3 +44,8 @@ class AppConfig(BaseAppConfig):
         run_setup_hooks()
         import delft.patch.hierachical_keywords
         import delft.signals
+
+        # Groups of the metadata editor (as the steps of GeoNode 4)
+        from geonode.metadata.manager import metadata_manager
+        from delft.metadata.layout import LayoutHandler, LAYOUT_HANDLER_ORDER
+        metadata_manager.add_handler('delft_layout', LayoutHandler, order=LAYOUT_HANDLER_ORDER)
