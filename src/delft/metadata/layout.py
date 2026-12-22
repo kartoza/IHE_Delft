@@ -28,6 +28,40 @@ METADATA_GROUPS = (
     )),
 )
 
+# Rules of the metadata form of GeoNode 4 Delft
+# Hidden (the value is kept); Category is then not required anymore
+HIDDEN_FIELDS = ('category', 'restriction_code_type', 'linkedresources')
+# Hidden contacts (the Owner panel of GeoNode 4)
+HIDDEN_CONTACTS = ('owner',)
+REQUIRED_FIELDS = ('license',)
+NOT_REQUIRED_FIELDS = ('category', 'constraints_other', 'data_quality_statement', 'attribution')
+
+
+def _hide(subschema):
+    subschema['ui:widget'] = 'hidden'
+
+
+def _apply_rules(properties):
+    for field in HIDDEN_FIELDS:
+        if field in properties:
+            _hide(properties[field])
+    for field in REQUIRED_FIELDS:
+        if field in properties:
+            properties[field]['geonode:required'] = True
+    for field in NOT_REQUIRED_FIELDS:
+        if field in properties:
+            properties[field]['geonode:required'] = False
+
+    contacts = properties.get('contacts', {}).get('properties', {})
+    for role in HIDDEN_CONTACTS:
+        if role in contacts:
+            _hide(contacts[role])
+
+    # Maintenance frequency: "data" -> "output" (as GeoNode 4 Delft)
+    for choice in properties.get('maintenance_frequency', {}).get('oneOf', []):
+        if choice.get('title'):
+            choice['title'] = choice['title'].replace('data', 'output').replace('Data', 'Output')
+
 
 class LayoutHandler(MetadataHandler):
 
@@ -48,6 +82,7 @@ class LayoutHandler(MetadataHandler):
         # Fields not in a group (e.g. added later) stay at the end, in "General"
         for field, subschema in properties.items():
             ordered.setdefault(field, subschema)
+        _apply_rules(ordered)
         jsonschema['properties'] = ordered
         return jsonschema
 

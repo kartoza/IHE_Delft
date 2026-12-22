@@ -10,8 +10,6 @@ from delft.models import ResourceBaseExtension
 logger = logging.getLogger(__name__)
 
 COLLABORATOR_PERMISSIONS = ["view_resourcebase", "download_resourcebase"]
-FIELD_NAME = "resource-collaborator_groups"
-FIELD_PRESENT_NAME = "resource-collaborator_groups_present"
 
 
 def get_collaborator_group_choices():
