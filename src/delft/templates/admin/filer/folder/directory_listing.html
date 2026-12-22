@@ -245,7 +245,7 @@
     </div>
     <div id="content-main">
         {% include "admin/filer/tools/search_form.html" %}
-        {# TODO: Fixed for grappelli, adding just id #}
+        {# Delft: id for grappelli #}
         <div class="js-navigator navigator{% if not actions_on_top and not actions_on_bottom %}navigator-no-actions{% endif %}" id="grp-changelist-form">
             <form class="js-navigator-form" method="post" id="changelist-form">
                 {% csrf_token %}

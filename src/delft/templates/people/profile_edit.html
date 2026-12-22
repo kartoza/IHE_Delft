@@ -57,17 +57,5 @@
   </form>
 </div>
 
-{# Delft: "Voice" is shown as "Phone" and there is no fax #}
-<script type="text/javascript">
-  (function () {
-    var voice = document.getElementById("div_id_voice");
-    if (voice) {
-      voice.getElementsByTagName("label")[0].textContent = "Phone";
-    }
-    var fax = document.getElementById("div_id_fax");
-    if (fax) {
-      fax.remove();
-    }
-  })();
-</script>
+{% include "people/_profile_phone_script.html" %}
 {% endblock %}

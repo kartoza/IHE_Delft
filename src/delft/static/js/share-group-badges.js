@@ -6,16 +6,26 @@
  * matched with the resource's group and collaborator groups.
  */
 (function () {
-  var PANEL = '.gn-share-panel';
-  var ROW_NAME = '.gn-share-permissions-list .gn-share-permissions-row .gn-share-permissions-name';
+  var PERMISSIONS = '.ms-permissions';
+  var ROW_NAME = '.ms-permissions-row .ms-permission-name';
   var BADGE_CLASS = 'delft-share-badge';
+  var LABELS = {
+    main: 'Main group',
+    collaborator: 'Collaborator'
+  };
 
   var currentPanel = null;
-  var labels = null; // { title: label }
+  var currentPk = null;
+  var labels = null; // { title: 'main' | 'collaborator' }
 
   function resourcePk() {
-    var match = window.location.hash.match(/^#\/(?:detail\/)?[a-z]+\/(\d+)/);
-    return match ? match[1] : null;
+    var hash = window.location.hash;
+    var viewer = hash.match(/^#\/(?:detail\/)?[a-z]+\/(\d+)/);
+    if (viewer) {
+      return viewer[1];
+    }
+    var details = hash.match(/[?&]d=(\d+)/);
+    return details ? details[1] : null;
   }
 
   function groupTitle(group) {
@@ -24,25 +34,25 @@
 
   function loadLabels(pk) {
     labels = null;
-    return fetch('/api/v2/resources/' + pk, {credentials: 'same-origin'})
+    return fetch('/api/v2/resources/' + pk, { credentials: 'same-origin' })
       .then(function (response) {
         return response.ok ? response.json() : null;
       })
       .then(function (data) {
         var resource = data && data.resource;
-        if (!resource) {
+        if (!resource || pk !== currentPk) {
           return;
         }
         var result = {};
         (resource.collaborator_groups || []).forEach(function (group) {
           var title = groupTitle(group);
           if (title) {
-            result[title] = 'Collaborator';
+            result[title] = 'collaborator';
           }
         });
         var mainTitle = groupTitle(resource.group);
         if (mainTitle) {
-          result[mainTitle] = 'Main group';
+          result[mainTitle] = 'main';
         }
         labels = result;
         render();
@@ -67,43 +77,42 @@
       return;
     }
     currentPanel.querySelectorAll(ROW_NAME).forEach(function (nameEl) {
-      var label = labels[rowName(nameEl)];
+      var type = labels[rowName(nameEl)];
       var badge = nameEl.querySelector('.' + BADGE_CLASS);
-      if (!label) {
+      if (!type) {
         if (badge) {
           badge.remove();
         }
         return;
       }
-      if (badge && badge.textContent === label) {
+      if (badge && badge.textContent === LABELS[type]) {
         return;
       }
       if (!badge) {
         badge = document.createElement('span');
         nameEl.appendChild(badge);
       }
-      badge.className = BADGE_CLASS + ' ' + BADGE_CLASS + '-' +
-        (label === 'Main group' ? 'main' : 'collaborator');
-      badge.textContent = label;
+      badge.className = BADGE_CLASS + ' ' + BADGE_CLASS + '-' + type;
+      badge.textContent = LABELS[type];
     });
   }
 
   function check() {
-    var panel = document.querySelector(PANEL);
-    if (panel !== currentPanel) {
+    var panel = document.querySelector(PERMISSIONS);
+    var pk = panel ? resourcePk() : null;
+    if (panel !== currentPanel || pk !== currentPk) {
       currentPanel = panel;
-      var pk = panel && resourcePk();
+      currentPk = pk;
+      labels = null;
       if (pk) {
-        // Load every time the dialog opens, so the labels are up to date.
+        // Load every time the share tab opens, so the labels are up to date.
         loadLabels(pk);
-      } else {
-        labels = null;
       }
       return;
     }
     render();
   }
 
-  new MutationObserver(check).observe(document.body, {childList: true, subtree: true});
+  new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
   check();
 })();

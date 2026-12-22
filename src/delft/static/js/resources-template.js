@@ -4,7 +4,7 @@
     return;
   }
 
-  var CATALOGUE_URL = '/catalogue/';
+  var MISSING_THUMBNAIL = '/static/geonode/img/missing_thumb.png';
 
   var RESOURCE_ICONS = {
     dataset: 'database',
@@ -20,50 +20,36 @@
     return div.innerHTML.replace(/"/g, '&quot;');
   }
 
-  function catalogueHref(hashPath) {
-    return CATALOGUE_URL + '#' + hashPath;
-  }
-
   function stripHtml(html) {
     var div = document.createElement('div');
     div.innerHTML = html || '';
     return div.textContent || '';
   }
 
-  /** Card HTML. */
+  function groupHref(name) {
+    return '/groups/group/' + encodeURIComponent(name) + '/';
+  }
+
+  /** Card HTML, same markup as the cards of the GeoNode 5.1 catalogue. */
   function cardTemplate(card) {
     return `
-      <li style="width: 334px; margin-right: 24px; margin-top: 24px;">
-        <div class="gn-resource-card gn-card-type-undefined ">
-          <a class="gn-resource-card-link" target="_self" href="${card.detailHref}"></a>
-          <div class="card-resource-undefined">
-            ${card.thumbnail
-              ? `<img class="card-img-top" src="${card.thumbnail}">`
-              : `<div class="card-img-top card-img-placeholder"><i class="fa fa-${card.icon}"></i></div>`}
-            <div class="gn-resource-card-body-wrapper">
-              <div class="card-body">
-                <div class="card-title">
-                  <div>
-                    <a target="_self" href="${card.typeHref}"><i class="fa fa-${card.icon}"></i></a>
-                    <a target="_self" href="${card.detailHref}" class="gn-card-title">${card.title}</a>
-                  </div>
+      <li>
+        <div class="ms-resource-card ms-resource-card-type-grid ms-main-colors ms-flex-box _flex _flex-column _relative _interactive">
+          <a class="_absolute _fill" href="${card.detailHref}"></a>
+          <div class="ms-resource-card-body ms-flex-box _flex _flex-column ms-flex-fill">
+            <img class="ms-resource-card-img ms-image-colors" src="${card.thumbnail}">
+            <div class="ms-flex-box _flex _flex-column _flex-gap-sm _padding-sm ms-flex-fill">
+              <div class="ms-resource-card-body-header ms-flex-box _flex _flex-gap-sm _flex-center-v">
+                <div class="ms-flex-box _flex ms-flex-fill">
+                  <div class="ms-text _font-size-md _ellipsis"><i class="fa fa-${card.icon}"></i> ${card.title}</div>
                 </div>
-                <p class="card-text gn-card-description">${card.abstract}</p>
               </div>
-              <div class="gn-footer-wrapper">
-                <div class="gn-card-footer" style="padding: 0px 0.5rem;">
-                  <p class="card-text gn-card-user">
-                    ${card.avatar ? `<img src="${card.avatar}" alt="${card.username}" class="gn-card-author-image">` : ''}
-                    <a target="_self" href="${card.ownerHref}">${card.username}</a>
-                    ${card.groupName ? `<span>from</span> <a href="${card.groupHref}">${card.groupName}</a>` : ''}
-                    ${card.collaborators ? `<span style="margin-left: 3px;">with</span> ${card.collaborators}` : ''}
-                  </p>
-                </div>
-                <div class="gn-card-actions">
-                  <div class="gn-card-view-editor">
-                    <a target="_self" href="${card.viewHref}" class="btn btn-primary"><span>View</span></a>
-                  </div>
-                </div>
+              ${card.abstract ? `<div class="ms-text _font-size-sm ms-resource-card-abstract">${card.abstract}</div>` : ''}
+              <div class="ms-text _font-size-sm ms-resource-card-row ms-resource-card-row-origin">
+                ${card.avatar ? `<img class="ms-resource-icon-logo" src="${card.avatar}" alt="">` : ''}
+                <a href="${card.ownerHref}">${card.username}</a>
+                ${card.groupName ? `from <a href="${card.groupHref}">${card.groupName}</a>` : ''}
+                ${card.collaborators ? `with ${card.collaborators}` : ''}
               </div>
             </div>
           </div>
@@ -72,29 +58,26 @@
   }
 
   function renderCard(resource) {
-    var type = resource.resource_type;
     var owner = resource.owner || {};
     var group = resource.group || {};
-    var groupName = (group.group_profile && group.group_profile.title) || group.title || group.name;
+    var groupName = group.title || (group.group_profile && group.group_profile.title) || group.name;
     var collaboratorGroups = resource.collaborator_groups || [];
 
     return cardTemplate({
-      detailHref: escapeHtml(catalogueHref('/detail/' + type + '/' + resource.pk)),
-      typeHref: escapeHtml(catalogueHref('/search/?filter%7Bresource_type.in%7D=' + encodeURIComponent(type))),
-      icon: RESOURCE_ICONS[type] || 'file',
-      thumbnail: escapeHtml(resource.thumbnail_url || ''),
+      detailHref: escapeHtml(resource.detail_url || ''),
+      icon: RESOURCE_ICONS[resource.resource_type] || 'file',
+      thumbnail: escapeHtml(resource.thumbnail_url || MISSING_THUMBNAIL),
       title: escapeHtml(resource.title),
-      abstract: escapeHtml(stripHtml(resource.abstract)),
+      abstract: escapeHtml(resource.raw_abstract || stripHtml(resource.abstract)),
       avatar: owner.avatar ? escapeHtml(owner.avatar) : '',
       username: escapeHtml(owner.username),
-      ownerHref: escapeHtml(catalogueHref('/search/?filter%7Bowner.username.in%7D=' + encodeURIComponent(owner.username || ''))),
+      ownerHref: escapeHtml('/people/profile/' + encodeURIComponent(owner.username || '') + '/'),
       groupName: groupName ? escapeHtml(groupName) : '',
-      groupHref: group.name ? '/groups/group/' + encodeURIComponent(group.name) + '/' : '',
+      groupHref: group.name ? escapeHtml(groupHref(group.name)) : '',
       collaborators: collaboratorGroups.map(function (collaborator) {
-        return '<a href="/groups/group/' + encodeURIComponent(collaborator.name) + '/">' +
+        return '<a href="' + escapeHtml(groupHref(collaborator.name)) + '">' +
           escapeHtml(collaborator.title || collaborator.name) + '</a>';
-      }).join(', '),
-      viewHref: escapeHtml(resource.detail_url)
+      }).join(', ')
     });
   }
 
