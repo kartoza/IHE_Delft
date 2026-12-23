@@ -6,6 +6,7 @@ Replaces the GeoNode 4 client patch that queried
 
 import logging
 
+from django.contrib.auth.models import Group
 from django.db.models import Count
 from django.utils.translation import gettext_lazy as _
 
@@ -17,7 +18,7 @@ from geonode.facets.models import (
 )
 from geonode.facets.providers.group import GroupFacetProvider
 from geonode.facets.views import GetFacetView, ListFacetsView
-from geonode.security.utils import get_visible_resources
+from geonode.security.utils import get_user_visible_groups, get_visible_resources
 
 logger = logging.getLogger(__name__)
 
@@ -45,21 +46,57 @@ class ProjectFacetProvider(GroupFacetProvider):
             topic['label'] = titles.get(topic['key']) or topic['label']
         return topics
 
-    def get_facet_items(self, queryset, *args, topic_contains=None, **kwargs):
-        # Delft: search projects by title, not by group name (IHE_Delft#44)
+    def get_facet_items(
+        self,
+        queryset,
+        start: int = 0,
+        end: int = DEFAULT_FACET_PAGE_SIZE,
+        lang='en',
+        topic_contains: str = None,
+        keys: set = {},
+        **kwargs,
+    ) -> (int, list):
+        """Count of a project."""
+        from geonode.groups.models import GroupProfile
+
+        profiles = get_user_visible_groups(user=kwargs['user'])
+        group_ids = {profile.group_id for profile in profiles}
+        if keys:
+            group_ids &= {int(key) for key in keys}
         if topic_contains:
-            from geonode.groups.models import GroupProfile
-            group_ids = GroupProfile.objects.filter(
+            # Delft: search projects by title
+            group_ids &= set(GroupProfile.objects.filter(
                 title__icontains=topic_contains
-            ).values_list('group_id', flat=True)
-            queryset = queryset.filter(group__id__in=list(group_ids))
-        cnt, topics = super().get_facet_items(
-            queryset, *args, topic_contains=None, **kwargs
+            ).values_list('group_id', flat=True))
+
+        counts = {}
+        for field in ('group__id', 'resourcebaseextension__collaborator_groups__id'):
+            rows = (
+                queryset.filter(**{f'{field}__in': group_ids})
+                .values(field)
+                .annotate(count=Count('id', distinct=True))
+            )
+            for row in rows:
+                counts[row[field]] = counts.get(row[field], 0) + row['count']
+
+        labels = dict(Group.objects.filter(id__in=counts).values_list('id', 'name'))
+        topics = sorted(
+            ({'key': key, 'label': labels.get(key, key), 'count': count}
+             for key, count in counts.items()),
+            key=lambda topic: -topic['count']
         )
-        return cnt, self._use_titles(topics)
+        return len(topics), self._use_titles(topics[start:end])
 
     def get_topics(self, keys, lang='en', **kwargs):
-        return self._use_titles(super().get_topics(keys, lang, **kwargs))
+        from geonode.base.models import ResourceBase
+        from delft.collaborator_groups import group_or_collaborator_query
+
+        topics = super().get_topics(keys, lang, **kwargs)
+        for topic in topics:
+            topic['count'] = ResourceBase.objects.filter(
+                group_or_collaborator_query([topic['key']], field='id')
+            ).distinct().count()
+        return self._use_titles(topics)
 
     @classmethod
     def register(cls, registry, **kwargs) -> None:

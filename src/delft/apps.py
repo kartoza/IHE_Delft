@@ -21,6 +21,16 @@ import os
 
 from django.apps import AppConfig as BaseAppConfig
 
+DETAILS_PANEL_FIELDS = (
+    "license",
+    "restriction_code_type",
+    "edition",
+    "maintenance_frequency",
+    "raw_purpose",
+    "raw_data_quality_statement",
+    "spatial_representation_type",
+)
+
 
 def run_setup_hooks(*args, **kwargs):
     from django.conf import settings
@@ -33,6 +43,13 @@ def run_setup_hooks(*args, **kwargs):
 
     if celeryapp not in settings.INSTALLED_APPS:
         settings.INSTALLED_APPS += (celeryapp,)
+
+    # Fields of the Info tab of the details panel
+    viewer_common = settings.REST_API_PRESETS.get("viewer_common", {}).get("include[]")
+    if viewer_common is not None:
+        for field in DETAILS_PANEL_FIELDS:
+            if field not in viewer_common:
+                viewer_common.append(field)
 
 
 class AppConfig(BaseAppConfig):

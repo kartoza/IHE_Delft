@@ -28,6 +28,8 @@ def resource_base_to_representation(self, instance):
     except IndexError:
         pass
     data['language_title'] = instance.language_title()
+    if data.get('license') and instance.license:
+        data['license_title'] = instance.license.name_long or instance.license.name
     try:
         data['group']['title'] = instance.group.groupprofile.title
     except Exception:

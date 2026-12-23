@@ -27,10 +27,13 @@ def get_collaborator_groups(resource):
     return Group.objects.filter(collaborated_resources__resource=resource)
 
 
-def group_or_collaborator_query(group_names, prefix=""):
-    """Query for resources under group and collaborators."""
-    return Q(**{f"{prefix}group__name__in": group_names}) | Q(
-        **{f"{prefix}resourcebaseextension__collaborator_groups__name__in": group_names}
+def group_or_collaborator_query(group_names, prefix="", field="name"):
+    """Query for resources under group and collaborators.
+
+    field: the Group field of the values, "name" or "id".
+    """
+    return Q(**{f"{prefix}group__{field}__in": group_names}) | Q(
+        **{f"{prefix}resourcebaseextension__collaborator_groups__{field}__in": group_names}
     )
 
 

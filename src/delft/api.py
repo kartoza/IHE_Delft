@@ -117,21 +117,28 @@ class ByProfileFilter(BaseFilterBackend):
 
 
 class GroupWithCollaboratorsMixin:
-    """Make filter{group.name.in} and filter{group.name} also match
-    the collaborator groups of a resource."""
+    """Mixin for requesting group as also collaborator."""
 
-    GROUP_FILTER_SPECS = ('group.name.in', 'group.name')
+    GROUP_FILTER_SPECS = {
+        'group.name.in': 'name',
+        'group.name': 'name',
+        'group.in': 'id',
+        'group': 'id',
+    }
 
-    def _requested_group_names(self, request):
-        names = []
-        for spec in self.GROUP_FILTER_SPECS:
+    def _requested_groups(self, request):
+        """Requested values by Group field: {'name': [...], 'id': [...]}."""
+        values = {}
+        for spec, field in self.GROUP_FILTER_SPECS.items():
             for key in (f'filter{{{spec}}}', f'filter{{{spec}}}[]'):
                 for value in request.query_params.getlist(key):
-                    names += [
-                        name.strip() for name in value.split(',')
-                        if name.strip()
-                    ]
-        return names
+                    values.setdefault(field, []).extend(
+                        item.strip() for item in value.split(',')
+                        if item.strip()
+                    )
+        if 'id' in values:
+            values['id'] = [v for v in values['id'] if v.isdigit()]
+        return {field: items for field, items in values.items() if items}
 
     def get_request_feature(self, name, raw=False):
         feature = super().get_request_feature(name, raw=raw)
@@ -144,9 +151,8 @@ class GroupWithCollaboratorsMixin:
 
     def get_extra_filters(self, request):
         extra_filters = super().get_extra_filters(request)
-        names = self._requested_group_names(request)
-        if names:
-            query = group_or_collaborator_query(names)
+        for field, values in self._requested_groups(request).items():
+            query = group_or_collaborator_query(values, field=field)
             extra_filters = query if not extra_filters else (
                 extra_filters & query
             )
