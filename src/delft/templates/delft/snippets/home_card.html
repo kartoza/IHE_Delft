@@ -1,0 +1,26 @@
+{% load static %}
+<li>
+    <div class="ms-resource-card ms-resource-card-type-grid ms-main-colors ms-flex-box _flex _flex-column _relative _interactive">
+        <a class="_absolute _fill" href="{{ href }}"></a>
+        <div class="ms-resource-card-body ms-flex-box _flex _flex-column ms-flex-fill">
+            <img class="ms-resource-card-img ms-image-colors" src="{% if image %}{{ image.url|default:image }}{% else %}{% static 'geonode/img/missing_thumb.png' %}{% endif %}">
+            <div class="ms-flex-box _flex _flex-column _flex-gap-sm _padding-sm ms-flex-fill">
+                <div class="ms-resource-card-body-header ms-flex-box _flex _flex-gap-sm _flex-center-v">
+                    <div class="ms-flex-box _flex ms-flex-fill">
+                        <div class="ms-text _font-size-md _ellipsis">
+                            {% if resource_type == 'map' %}<i class="fa fa-map"></i>
+                            {% elif resource_type == 'dataset' %}<i class="fa fa-database"></i>
+                            {% elif resource_type == 'document' %}<i class="fa fa-file"></i>
+                            {% elif resource_type == 'geostory' %}<i class="fa fa-book"></i>
+                            {% endif %}
+                            {{ title }}
+                        </div>
+                    </div>
+                </div>
+                <div class="ms-text card-abstract gn-home-card-description">
+                    {% if description %}{{ description|safe }}{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</li>

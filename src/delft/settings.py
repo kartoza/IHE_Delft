@@ -22,8 +22,6 @@
 import ast
 import os
 
-import sentry_sdk
-
 try:
     from urllib.parse import urlparse, urlunparse
     from urllib.request import urlopen, Request
@@ -58,15 +56,28 @@ WSGI_APPLICATION = "{}.wsgi.application".format(PROJECT_NAME)
 # http://www.i18nguy.com/unicode/language-identifiers.html
 LANGUAGE_CODE = os.getenv('LANGUAGE_CODE', "en")
 
+# Dutch as language
+from geonode.base import enumerations as _enumerations  # noqa: E402
+
+if 'dut' not in dict(_enumerations.ALL_LANGUAGES):
+    _languages = list(_enumerations.ALL_LANGUAGES)
+    _index = [code for code, _ in _languages].index('dan') + 1
+    _languages.insert(_index, ('dut', 'Dutch'))
+    _enumerations.ALL_LANGUAGES = tuple(_languages)
+
 if PROJECT_NAME not in INSTALLED_APPS:
     INSTALLED_APPS += (
         PROJECT_NAME,
         'easy_thumbnails',
         'filer',
+        'django_celery_beat',
     )
 
 # Location of url mappings
 ROOT_URLCONF = os.getenv('ROOT_URLCONF', '{}.urls'.format(PROJECT_NAME))
+
+# Sends email without a request
+ACCOUNT_ADAPTER = 'delft.adapters.DelftAccountAdapter'
 
 # Additional directories which hold static files
 # - Give priority to local geonode-project ones
@@ -133,17 +144,6 @@ LOGGING = {
             "handlers": ["console"], "level": "DEBUG", },
     },
 }
-
-CENTRALIZED_DASHBOARD_ENABLED = ast.literal_eval(
-    os.getenv('CENTRALIZED_DASHBOARD_ENABLED', 'False')
-)
-if CENTRALIZED_DASHBOARD_ENABLED and USER_ANALYTICS_ENABLED and 'geonode_logstash' not in INSTALLED_APPS:
-    INSTALLED_APPS += ('geonode_logstash',)
-
-    CELERY_BEAT_SCHEDULE['dispatch_metrics'] = {
-        'task': 'geonode_logstash.tasks.dispatch_metrics',
-        'schedule': 3600.0,
-    }
 
 LDAP_ENABLED = ast.literal_eval(os.getenv('LDAP_ENABLED', 'False'))
 if LDAP_ENABLED and 'geonode_ldap' not in INSTALLED_APPS:
@@ -251,20 +251,35 @@ FILER_STORAGES = {
 }
 
 # -----------------------------------------------------------
-# SENTRY
-# -----------------------------------------------------------
-SENTRY_DSN = os.getenv('SENTRY_DSN', None)
-if SENTRY_DSN:
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        # Set traces_sample_rate to 1.0 to capture 100%
-        # of transactions for tracing.
-        traces_sample_rate=1.0,
-    )
-
-# -----------------------------------------------------------
 # REFERRER POLICY
 # -----------------------------------------------------------
 SECURE_REFERRER_POLICY = os.getenv(
     'SECURE_REFERRER_POLICY', 'strict-origin-when-cross-origin'
 )
+
+# Other origins allowed to send POST requests
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+# -----------------------------------------------------------
+# FACETS (catalogue filters)
+# -----------------------------------------------------------
+FACET_PROVIDERS = [
+    # Group facet labelled "Projects"
+    {**provider, 'class': 'delft.facets.ProjectFacetProvider'}
+    if provider['class'] == 'geonode.facets.providers.group.GroupFacetProvider'
+    else provider
+    for provider in FACET_PROVIDERS
+    if provider['class'] not in (
+        'geonode.facets.providers.category.CategoryFacetProvider',
+        'geonode.facets.providers.keyword.KeywordFacetProvider',
+        'geonode.facets.providers.users.OwnerFacetProvider',
+    )
+] + [
+    {
+        'class': 'delft.facets.KeywordParentFacetProvider',
+        'config': {'order': 10, 'type': 'select'}
+    },
+]

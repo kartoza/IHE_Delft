@@ -21,7 +21,7 @@ from django import forms
 from django.contrib import admin
 from django.contrib.auth.models import Group
 from django.utils.safestring import mark_safe
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from filer.models.foldermodels import Folder, FolderPermission
 from geonode.base.admin import (
     RegionAdmin,
@@ -136,7 +136,7 @@ class DocumentExtensionAdmin(DocumentAdmin):
 class GeoAppExtensionAdmin(AdminWithFeatured, GeoAppAdmin):
     list_display = GeoAppAdmin.list_display + ("is_featured_at_home",)
     inlines = [ResourceBaseExtensionInline]
-    actions = GeoAppAdmin.actions + [feature_to_home, unfeature_to_home]
+    actions = [*(GeoAppAdmin.actions or ()), feature_to_home, unfeature_to_home]
 
 
 class GroupMemberInline(admin.TabularInline):
@@ -144,7 +144,7 @@ class GroupMemberInline(admin.TabularInline):
 
 
 class GroupProfileExtensionAdmin(GroupProfileAdmin):
-    inlines = GroupProfileAdmin.inlines + [GroupProfileExtensionInline]
+    inlines = [*GroupProfileAdmin.inlines, GroupProfileExtensionInline]
 
 
 admin.site.register(Region, RegionExtensionAdmin)

@@ -10,7 +10,15 @@ def new_to_representation(self, value):
         'slug': value.slug,
         'parent_slug': parent.slug if parent else None,
         'parent_name': parent.name if parent else None,
+        'parent_order': _order(parent),
     }
+
+
+def _order(keyword):
+    try:
+        return keyword.hierarchicalkeywordextension.order if keyword else None
+    except Exception:
+        return None
 
 
 SimpleHierarchicalKeywordSerializer.to_representation = new_to_representation

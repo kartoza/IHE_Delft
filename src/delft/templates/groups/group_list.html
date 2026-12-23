@@ -1,34 +1,9 @@
-{% extends "groups/group_base.html" %}
-{% load i18n %}
+{% extends "groups/group_list.html" %}
 {% load static %}
 {% load delft_tags %}
 
-{% block title %} {% trans "Explore Projects" %} - {{ block.super }} {% endblock %}
-
-{% block body_class %}groups explore{% endblock %}
-
-{% block body %}
-  <div class="page-header">
-    {% if user.is_authenticated and not READ_ONLY_MODE and user.is_superuser %}
-    <a href="{% url "group_create" %}" class="btn btn-primary pull-right">{% trans "Create a New Project" %}</a>
-    {% endif %}
-    <h2>{% trans "Explore Projects" %}</h2>
-  </div>
-
-  {% with include_type_filter='true' %}
-  {% with facet_type='groups' %}
-  {% include "search/_search_user_content.html" %}
-  {% endwith %}
-  {% endwith %}
-{% endblock %}
-
 {% block extra_script %}
 {{ block.super }}
-  <script type="text/javascript">
-  SEARCH_URL = '{% url 'api_dispatch_list' api_name='api' resource_name='group_profile' %}'
-  </script>
-  {% with include_spatial='false' %}
-  {% include 'search/search_scripts.html' %}
-  {% endwith %}
+  {# Delft: filter the projects by category #}
   <script src="{% static 'js/group-category-filter.js' %}?v={% delft_version %}"></script>
 {% endblock extra_script %}

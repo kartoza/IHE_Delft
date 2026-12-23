@@ -1,52 +1,10 @@
+from avatar.templatetags.avatar_tags import avatar_url
 from delft.utils import is_user_able_to_add
 from django import template
-from django.utils.safestring import mark_safe
+from django.conf import settings
 from geonode.base.models import Configuration
-from geonode_mapstore_client.templatetags.get_menu_json import get_user_menu
 
 register = template.Library()
-
-
-def get_list_element(list_data, active_slug):
-    element = '<ul>'
-    for data in list_data:
-        if data['url']:
-            element += '<li {c}><a href="{url}" >{title} {indicator}</a>'.format(
-                url=data['url'],
-                title=data['title'],
-                indicator='(Pending)' if not data['live'] else '',
-                c="data-jstree='{\"opened\":true,\"selected\":true}'" if data[
-                                                                             'slug'] == active_slug else ''
-            )
-        if 'children' in data:
-            element += get_list_element(data['children'], active_slug)
-        element += '</li>'
-    element += '</ul>'
-    return element
-
-
-@register.simple_tag(name='manual_menu')
-def manual_menu(menu_data, active_slug):
-    """Returns side menu for manual page"""
-    element = get_list_element(menu_data, active_slug)
-    return mark_safe(element)
-
-
-@register.simple_tag(name='explore_map')
-def explore_map(maps):
-    """Returns side menu for map menu"""
-    output = []
-    for _map in maps:
-        # skip if not featured
-        if not _map.featured:
-            continue
-
-        # replace thumbnail_url with curated_thumbs
-        if hasattr(_map.map, 'curatedthumbnail'):
-            if hasattr(_map.map.curatedthumbnail.img_thumbnail, 'url'):
-                _map.map.thumbnail_url = _map.map.curatedthumbnail.thumbnail_url
-        output.append(_map)
-    return output
 
 
 def _is_mobile_device(context):
@@ -61,6 +19,120 @@ def _is_logged_in(context):
         req = context['request']
         return req.user.is_authenticated
     return False
+
+
+def get_user_menu(context):
+    """User menu of the navbar.
+
+    Copied from geonode-mapstore-client 4.0.3 (get_menu_json.get_user_menu),
+    the client of GeoNode 5 does not provide it anymore.
+    """
+    is_mobile = _is_mobile_device(context)
+    try:
+        user = context.get('request').user
+    except AttributeError:
+        user = None
+
+    if not user or not user.is_authenticated:
+        return [
+            {
+                "label": "Register",
+                "type": "link",
+                "href": "/account/signup/?next=/"
+            } if (
+                settings.ACCOUNT_OPEN_SIGNUP and
+                not Configuration.load().read_only
+            ) else None,
+            {
+                "label": "Sign in",
+                "type": "link",
+                "href": "/account/login/?next=/"
+            },
+        ]
+
+    divider = {
+        "type": "divider"
+    }
+
+    profile_link = {
+        "type": "link",
+        "href": user.get_absolute_url(),
+        "label": "Profile"
+    }
+
+    logout = {
+        "type": "link",
+        "href": "/account/logout/?next=/",
+        "label": "Log out"
+    }
+
+    if is_mobile:
+        return [
+            {
+                "image": avatar_url(user),
+                "type": "dropdown",
+                "className": "gn-user-menu-dropdown",
+                "items": [
+                    profile_link,
+                    divider,
+                    logout
+                ]
+            }
+        ]
+
+    profile = {
+        "image": avatar_url(user),
+        "type": "dropdown",
+        "className": "gn-user-menu-dropdown",
+        "items": [
+            profile_link,
+            {
+                "type": "link",
+                "href": "/social/recent-activity",
+                "label": "Recent activity"
+            },
+            {
+                "type": "link",
+                "href": "/all#/?f=favorite",
+                "label": "Favorites"
+            },
+            {
+                "type": "link",
+                "href": "/messages/inbox/",
+                "label": "Inbox"
+            },
+            divider,
+        ]
+    }
+    general = [
+        {
+            "type": "link",
+            "href": "/help/",
+            "label": "Help"
+        },
+        divider,
+        logout
+    ]
+    admin_only = [
+        {
+            "type": "link",
+            "href": "/admin/",
+            "label": "Admin"
+        },
+        {
+            "type": "link",
+            "href": "/geoserver/",
+            "label": "GeoServer"
+        },
+        divider
+    ] + general
+
+    if user.is_superuser:
+        profile['items'].extend(admin_only)
+    else:
+        profile['items'].extend(general)
+
+    return [profile]
 
 
 @register.simple_tag(
@@ -82,7 +154,7 @@ def get_project_base_left_topbar_menu(context):
             "items": [
                 {
                     "type": "link",
-                    "href": "/catalogue/#/search/",
+                    "href": "/all",
                     "label": "Search Outputs"
                 },
                 {
@@ -94,12 +166,12 @@ def get_project_base_left_topbar_menu(context):
         },
         {
             "type": "link",
-            "href": "/catalogue/#/search/?f=geostory",
+            "href": "/geostories",
             "label": "Stories"
         },
         {
             "type": "link",
-            "href": "/catalogue/#/search/?f=featured",
+            "href": "/all#/?f=featured",
             "label": "Featured"
         },
         {

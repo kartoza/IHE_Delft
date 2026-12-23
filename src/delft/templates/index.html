@@ -103,146 +103,63 @@
 
                 {% block container %}
                     <div id="ms-app" class="app-router fill">
-                        <div class="gn-container">
-                            <div class="gn-row gn-home-section">
-                                <div class="gn-grid-container container">
-                                    <div class="gn-card-grid">
-                                        <div style="display: flex; width: 100%; height: 100%;">
-                                            <div style="flex: 1 1 0%; width: 100%; height: 100%; padding-bottom: 50px;">
-                                                {# PROFILES #}
-                                                {% if GROUP_PROFILES %}
-                                                    <div class="gn-card-grid-container" style="min-height: auto;">
-                                                        <h1 class="explore-viewer-title">Project profiles</h1>
-                                                        <ul>
-                                                            {% for profile in GROUP_PROFILES %}
-                                                                <li>
-                                                                    <div class="gn-resource-card gn-card-type-grid ">
-                                                                        <a class="gn-resource-card-link" href="/catalogue/#/search/?filter%7Bgroup.name.in%7D={{ profile.slug }}"></a>
-                                                                        <div class="card-resource-grid">
-                                                                            <img class="card-img-top" src="{% if profile.logo_url %}{{ profile.logo_url }}{% else %}{% static "geonode/img/missing_thumb.png" %}{% endif %}">
-                                                                            <div class="gn-resource-card-body-wrapper">
-                                                                                <div class="card-body">
-                                                                                    <div class="card-title">
-                                                                                        <div>{{ profile.title }}</div>
-                                                                                    </div>
-                                                                                    <div class="card-abstract card-text gn-card-description">
-                                                                                        {% if profile.description %}{{ profile.description|safe }}{% else %}{% endif %}
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </li>
-                                                            {% endfor %}
-                                                        </ul>
-                                                    </div>
-                                                {% endif %}
-
-                                                {# KEYWORDS #}
-                                                {% for parent_keyword in PARENT_KEYWORDS %}
-                                                    {% get_keyword_children parent_keyword.slug as KEYWORDS %}
-                                                    {% if KEYWORDS %}
-                                                        <div class="gn-card-grid-container" style="min-height: auto;">
-                                                            <h1 class="explore-viewer-title">{{ parent_keyword.name }}</h1>
-                                                            <ul>
-                                                                {% for keyword in KEYWORDS %}
-                                                                    <li>
-                                                                        <div class="gn-resource-card gn-card-type-grid ">
-                                                                            <a class="gn-resource-card-link" href="/catalogue/#/search/?keywords%7B{{ keyword.get_parent.slug }}.slug.in%7D={{ keyword.slug }}"></a>
-                                                                            <div class="card-resource-grid">
-                                                                                <img class="card-img-top" src="{% if keyword.hierarchicalkeywordextension.icon %}{{ keyword.hierarchicalkeywordextension.icon.url }}{% else %}{% static "geonode/img/missing_thumb.png" %}{% endif %}">
-                                                                                <div class="gn-resource-card-body-wrapper">
-                                                                                    <div class="card-body">
-                                                                                        <div class="card-title">
-                                                                                            <div>{{ keyword.name }}</div>
-                                                                                        </div>
-                                                                                        <div class="card-abstract card-text gn-card-description">
-                                                                                            {% if keyword.hierarchicalkeywordextension.description %}{{ keyword.hierarchicalkeywordextension.description|safe }}{% else %}{% endif %}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </li>
-                                                                {% endfor %}
-                                                            </ul>
-                                                        </div>
-                                                    {% endif %}
-                                                {% endfor %}
-
-                                                {# REGIONS #}
-                                                {% get_featured_regions as REGIONS %}
-                                                {% if REGIONS %}
-                                                    <div class="gn-card-grid-container" style="min-height: auto;">
-                                                        <h1 class="explore-viewer-title">Focus Regions</h1>
-                                                        <ul>
-                                                            {% for region in REGIONS %}
-                                                                <li>
-                                                                    <div class="gn-resource-card gn-card-type-grid ">
-                                                                        <a class="gn-resource-card-link" href="/catalogue/#/search/?filter%7Bregions.name.in%7D={{ region.region.name }}"></a>
-                                                                        <div class="card-resource-grid">
-                                                                            <img class="card-img-top" src="{% if region.icon %}{{ region.icon.url }}{% else %}{% static "geonode/img/missing_thumb.png" %}{% endif %}">
-                                                                            <div class="gn-resource-card-body-wrapper">
-                                                                                <div class="card-body">
-                                                                                    <div class="card-title">
-                                                                                        <div>{{ region.region.name }}</div>
-                                                                                    </div>
-                                                                                    <div class="card-abstract card-text gn-card-description">
-                                                                                        {% if region.description %}{{ region.description|safe }}{% else %}{% endif %}
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </li>
-                                                            {% endfor %}
-                                                        </ul>
-                                                    </div>
-                                                {% endif %}
-
-                                                {# GEOSTORIES #}
-                                                {% if FEATURED_OUTPUTS %}
-                                                    <div class="gn-card-grid-container" style="min-height: auto;">
-                                                        <h1 class="explore-viewer-title">Featured Stories</h1>
-                                                        <ul>
-                                                            {% for output in FEATURED_OUTPUTS %}
-                                                                <li>
-                                                                    <div class="gn-resource-card gn-card-type-grid ">
-                                                                        <a class="gn-resource-card-link" href="/catalogue/#/{{ output.resource_type }}/{{ output.id }}"></a>
-                                                                        <div class="card-resource-grid">
-                                                                            <img class="card-img-top" src="{% if output.thumbnail_url %}{{ output.thumbnail_url }}{% else %}{% static "geonode/img/missing_thumb.png" %}{% endif %}">
-                                                                            <div class="gn-resource-card-body-wrapper">
-                                                                                <div class="card-body">
-                                                                                    <div class="card-title">
-                                                                                        <div>
-                                                                                            {% if output.resource_type == 'map' %}
-                                                                                                <i class="fa fa-map"></i>
-                                                                                            {% elif output.resource_type == 'dataset' %}
-                                                                                                <i class="fa fa-database"></i>
-                                                                                            {% elif output.resource_type == 'document' %}
-                                                                                                <i class="fa fa-file"></i>
-                                                                                            {% elif output.resource_type == 'geostory' %}
-                                                                                                <i class="fa fa-book"></i>
-                                                                                            {% endif %}
-                                                                                            {{ output.title }}
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="card-abstract card-text gn-card-description">
-                                                                                        {% if output.abstract %}{{ output.abstract|safe }}{% else %}{% endif %}
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </li>
-                                                            {% endfor %}
-                                                        </ul>
-                                                    </div>
-                                                {% endif %}
-                                            </div>
-                                        </div>
+                        <div class="gn-home-section ms-resources-container _padding-lr-md">
+                            <div class="_relative _margin-auto">
+                                {# PROFILES #}
+                                {% if GROUP_PROFILES %}
+                                    <div class="gn-home-cards">
+                                        <h1 class="gn-home-cards-title">Project profiles</h1>
+                                        <ul class="ms-resources-container-grid ms-flex-box _flex _flex-gap-lg _flex-wrap _relative _padding-tb-lg">
+                                            {% for profile in GROUP_PROFILES %}
+                                                {% include 'delft/snippets/home_card.html' with href='/all#/?filter%7Bgroup.name.in%7D='|add:profile.slug image=profile.logo_url title=profile.title description=profile.description %}
+                                            {% endfor %}
+                                        </ul>
                                     </div>
-                                </div>
+                                {% endif %}
+
+                                {# KEYWORDS #}
+                                {% for parent_keyword in PARENT_KEYWORDS %}
+                                    {% get_keyword_children parent_keyword.slug as KEYWORDS %}
+                                    {% if KEYWORDS %}
+                                        <div class="gn-home-cards">
+                                            <h1 class="gn-home-cards-title">{{ parent_keyword.name }}</h1>
+                                            <ul class="ms-resources-container-grid ms-flex-box _flex _flex-gap-lg _flex-wrap _relative _padding-tb-lg">
+                                                {% for keyword in KEYWORDS %}
+                                                    {% with parent_slug=keyword.get_parent.slug %}
+                                                        {% include 'delft/snippets/home_card.html' with href='/all#/?keywords%7B'|add:parent_slug|add:'.slug.in%7D='|add:keyword.slug image=keyword.hierarchicalkeywordextension.icon title=keyword.name description=keyword.hierarchicalkeywordextension.description %}
+                                                    {% endwith %}
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {# REGIONS #}
+                                {% get_featured_regions as REGIONS %}
+                                {% if REGIONS %}
+                                    <div class="gn-home-cards">
+                                        <h1 class="gn-home-cards-title">Focus Regions</h1>
+                                        <ul class="ms-resources-container-grid ms-flex-box _flex _flex-gap-lg _flex-wrap _relative _padding-tb-lg">
+                                            {% for region in REGIONS %}
+                                                {% include 'delft/snippets/home_card.html' with href='/all#/?filter%7Bregions.name.in%7D='|add:region.region.name image=region.icon title=region.region.name description=region.description %}
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+
+                                {# GEOSTORIES #}
+                                {% if FEATURED_OUTPUTS %}
+                                    <div class="gn-home-cards">
+                                        <h1 class="gn-home-cards-title">Featured Stories</h1>
+                                        <ul class="ms-resources-container-grid ms-flex-box _flex _flex-gap-lg _flex-wrap _relative _padding-tb-lg">
+                                            {% for output in FEATURED_OUTPUTS %}
+                                                {% with output_id=output.id|stringformat:'s' %}
+                                                    {% include 'delft/snippets/home_card.html' with href='/catalogue/#/'|add:output.resource_type|add:'/'|add:output_id image=output.thumbnail_url title=output.title description=output.abstract resource_type=output.resource_type %}
+                                                {% endwith %}
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
                             </div>
                         </div>
                     </div>

@@ -45,7 +45,9 @@ def get_git_changeset():
                                 shell=True, cwd=repo_dir, universal_newlines=True)
     timestamp = git_show.communicate()[0].partition('\n')[0]
     try:
-        timestamp = datetime.datetime.utcfromtimestamp(int(timestamp))
+        timestamp = datetime.datetime.fromtimestamp(
+            int(timestamp), datetime.timezone.utc
+        )
     except ValueError:
         return None
     return timestamp.strftime('%Y%m%d%H%M%S')

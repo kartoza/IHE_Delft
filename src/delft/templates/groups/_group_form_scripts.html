@@ -1,0 +1,26 @@
+{% load i18n %}
+{# Delft: full width form, the title has 150 characters at most; keywords and categories are hidden when creating a project #}
+<style>
+  .groups .block > .col-md-10 {
+    width: 100%;
+  }
+  {% if hide_fields %}
+  #div_id_keywords,
+  #div_id_categories {
+    display: none;
+  }
+  {% endif %}
+</style>
+<script type="text/javascript">
+  (function () {
+    var title = document.getElementById('id_title');
+    if (!title) {
+      return;
+    }
+    title.setAttribute('maxlength', 150);
+    var help = document.createElement('p');
+    help.className = 'help-block';
+    help.textContent = '{% trans "Max length for title is 150." %}';
+    title.insertAdjacentElement('afterend', help);
+  })();
+</script>

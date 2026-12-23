@@ -69,3 +69,4 @@ Vagrantfile
 deployment/.env
 deployment/volumes
 deployment/docker-compose.override.yml
+src/worker.state

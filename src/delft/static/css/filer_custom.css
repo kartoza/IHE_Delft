@@ -1,4 +1,3 @@
-
 .breadcrumbs {
   padding: 5px 20px;
 }
@@ -6,10 +5,6 @@
 .breadcrumbs a {
   margin-right: 3px;
   margin-left: 3px;
-}
-
-.filter-files-container .filter-files-button {
-  padding: 8px 26px 8px 8px !important;
 }
 
 .submit-row {
@@ -20,12 +15,84 @@
   margin-left: 1rem;
 }
 
-.popup #grp-header {
+/* Opened by the file picker of Delft (see admin/filer/base_site.html) */
+.popup #header,
+.popup #nav-sidebar,
+.popup #toggle-nav-sidebar {
   display: none;
 }
 
-.popup #grp-content {
-  padding: 20px 20px 120px;
+.popup #content {
+  padding: 20px;
+}
+
+/* No space for the hidden sidebar */
+.popup .main.shifted > #nav-sidebar + .content,
+.popup .main > .content {
+  max-width: 100%;
+}
+
+/* Smaller action buttons of the file list */
+.navigator-table .column-action .action-button {
+  padding: 5px !important;
+}
+
+.navigator-table .column-action .action-button .fa {
+  font-size: 13px !important;
+}
+
+html .filebrowser .navigator-table .column-action .action-button:not([disabled]):not(.cms-btn-disabled):hover,
+html .filebrowser .navigator-table .column-action .action-button:not([disabled]):not(.cms-btn-disabled):focus,
+html .navigator-table .column-action .action-button:not([disabled]):not(.cms-btn-disabled):hover,
+html .navigator-table .column-action .action-button:not([disabled]):not(.cms-btn-disabled):focus {
+  color: var(--primary) !important;
+  background-color: var(--body-bg, #fff) !important;
+  border-color: var(--primary) !important;
+}
+
+html .navigator-table .column-action .action-button:not([disabled]):not(.cms-btn-disabled):hover .fa,
+html .navigator-table .column-action .action-button:not([disabled]):not(.cms-btn-disabled):focus .fa {
+  color: var(--primary) !important;
+}
+
+/* Icons stay white in a selected row */
+html .filebrowser .navigator-table tbody tr.selected .action-button span,
+html .navigator-table tbody tr.selected .action-button span {
+  color: var(--button-fg, #fff) !important;
+}
+
+/* Disabled buttons: faded, no hover/focus effect */
+html .navigator-button[disabled],
+html .navigator-button[disabled]:hover,
+html .navigator-button[disabled]:focus,
+html .navigator-button[disabled]:active,
+html .navigator-button.cms-btn-disabled,
+html .navigator-button.cms-btn-disabled:hover,
+html .navigator-button.cms-btn-disabled:focus,
+html .navigator-button.cms-btn-disabled:active,
+html .filebrowser .navigator-table .column-action .action-button[disabled],
+html .filebrowser .navigator-table .column-action .action-button[disabled]:hover,
+html .filebrowser .navigator-table .column-action .action-button[disabled]:focus,
+html .filebrowser .navigator-table .column-action .action-button.cms-btn-disabled,
+html .filebrowser .navigator-table .column-action .action-button.cms-btn-disabled:hover,
+html .filebrowser .navigator-table .column-action .action-button.cms-btn-disabled:focus {
+  color: var(--button-fg, #fff) !important;
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  -webkit-filter: none !important;
+  filter: none !important;
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none !important;
+}
+
+html .navigator-button[disabled]:before,
+html .navigator-button.cms-btn-disabled:before,
+html .navigator-table .column-action .action-button[disabled] span,
+html .navigator-table .column-action .action-button.cms-btn-disabled span {
+  color: var(--button-fg, #fff) !important;
+  -webkit-filter: none !important;
+  filter: none !important;
 }
 
 .select-image {
@@ -34,7 +101,7 @@
 }
 
 .popup .select-image .fa {
-  font-size: 2rem !important;
+  font-size: 20px !important;
 }
 
 .popup .select-image {
@@ -45,13 +112,8 @@
 .actions-separated-list li:nth-child(2),
 .actions-separated-list li:nth-child(3),
 .filer-dropdown-container,
-#grp-content-title .navigator-tools,
 .navigator-tools .filer-list-type-switcher-wrapper {
   display: none;
-}
-
-.grp-changelist-actions {
-  list-style-type: none;
 }
 
 .navigator-tools .actions-wrapper a,

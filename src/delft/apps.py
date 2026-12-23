@@ -21,6 +21,16 @@ import os
 
 from django.apps import AppConfig as BaseAppConfig
 
+DETAILS_PANEL_FIELDS = (
+    "license",
+    "restriction_code_type",
+    "edition",
+    "maintenance_frequency",
+    "raw_purpose",
+    "raw_data_quality_statement",
+    "spatial_representation_type",
+)
+
 
 def run_setup_hooks(*args, **kwargs):
     from django.conf import settings
@@ -34,6 +44,13 @@ def run_setup_hooks(*args, **kwargs):
     if celeryapp not in settings.INSTALLED_APPS:
         settings.INSTALLED_APPS += (celeryapp,)
 
+    # Fields of the Info tab of the details panel
+    viewer_common = settings.REST_API_PRESETS.get("viewer_common", {}).get("include[]")
+    if viewer_common is not None:
+        for field in DETAILS_PANEL_FIELDS:
+            if field not in viewer_common:
+                viewer_common.append(field)
+
 
 class AppConfig(BaseAppConfig):
     name = "delft"
@@ -43,5 +60,14 @@ class AppConfig(BaseAppConfig):
         super(AppConfig, self).ready()
         run_setup_hooks()
         import delft.patch.hierachical_keywords
-        import delft.patch.utils
         import delft.signals
+
+        # Groups of the metadata editor (as the steps of GeoNode 4)
+        from geonode.metadata.manager import metadata_manager
+        from delft.metadata.keywords import KeywordsHandler, HANDLER_ID as KEYWORDS_ID
+        from delft.metadata.layout import LayoutHandler, LAYOUT_HANDLER_ORDER
+        from delft.metadata.project import ProjectHandler, HANDLER_ID as PROJECT_ID
+        # Fields of Delft: keyword per category (instead of hkeywords) and project
+        metadata_manager.add_handler(KEYWORDS_ID, KeywordsHandler)
+        metadata_manager.add_handler(PROJECT_ID, ProjectHandler)
+        metadata_manager.add_handler('delft_layout', LayoutHandler, order=LAYOUT_HANDLER_ORDER)

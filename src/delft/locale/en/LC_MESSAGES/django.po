@@ -1,0 +1,111 @@
+# English texts of IHE Delft.
+# Delft calls the GeoNode groups "projects" (project profiles).
+msgid ""
+msgstr ""
+"Project-Id-Version: delft\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# groups/group_base.html, groups/category_list.html
+msgid "Explore Groups"
+msgstr "Explore Projects"
+
+msgid "Create a Group"
+msgstr "Create a Project"
+
+msgid "Update Group"
+msgstr "Update Project"
+
+msgid "Remove Group"
+msgstr "Remove Project"
+
+msgid "Explore Group Categories"
+msgstr "Explore Project Categories"
+
+msgid "Create a New Group Category"
+msgstr "Create a New Project Category"
+
+# groups/group_create.html, groups/group_list.html
+msgid "Create Group"
+msgstr "Create Project"
+
+msgid "Create a New Group"
+msgstr "Create a New Project"
+
+# groups/group_detail.html
+msgid "This group has not created a logo."
+msgstr "This project has not created a logo."
+
+msgid "Edit Group Details"
+msgstr "Edit Project Details"
+
+msgid "Manage Group Members"
+msgstr "Manage Project Members"
+
+msgid "Delete this Group"
+msgstr "Delete this Project"
+
+msgid "Group Activities"
+msgstr "Project Activities"
+
+msgid ""
+"\n"
+"            This group is <strong>%(access)s</strong>.\n"
+"          "
+msgstr ""
+"\n"
+"            This project is <strong>%(access)s</strong>.\n"
+"          "
+
+msgid "Anyone may join this group."
+msgstr "Anyone may join this project."
+
+msgid "Join Group"
+msgstr "Join Project"
+
+msgid "Anyone may view this group but membership is by invitation only."
+msgstr "Anyone may view this project but membership is by invitation only."
+
+# groups/group_members.html
+msgid "Add Group Members"
+msgstr "Add Project Members"
+
+# groups/group_remove.html, groups/group_remove_maps_data.html
+msgid ""
+"\n"
+"          Are you sure you want to remove the group: %(group_title)s?\n"
+"        "
+msgstr ""
+"\n"
+"          Are you sure you want to remove the project: %(group_title)s?\n"
+"        "
+
+msgid "Remove Maps/Data from Group"
+msgstr "Remove Maps/Data from Project"
+
+# groups/groupcategory_*.html
+msgid "Edit Group Category Details"
+msgstr "Edit Project Category Details"
+
+msgid "Groups"
+msgstr "Projects"
+
+msgid "Create Group Category"
+msgstr "Create Project Category"
+
+msgid "Create a Group Category"
+msgstr "Create a Project Category"
+
+msgid "Edit Group Category"
+msgstr "Edit Project Category"
+
+# search/_search_user_content.html (filter of groups/group_list.html)
+msgid "Group Categories"
+msgstr "Project Categories"
+
+# people/_profile_about_item.html (managers of groups/group_detail.html)
+msgid "No Group"
+msgstr "No Project"

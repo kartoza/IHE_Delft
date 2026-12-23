@@ -23,9 +23,6 @@ import os
 __version__ = (4, 0, 0, 'final', 0)
 
 
-default_app_config = "delft.apps.AppConfig"
-
-
 def get_version():
     import delft.version
     return delft.version.get_version(__version__)

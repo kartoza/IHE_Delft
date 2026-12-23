@@ -8,19 +8,12 @@ from delft.serializer import (
     HierarchicalKeywordSerializerByParent
 )
 from delft.utils import is_user_filer_url
-from dynamic_rest.filters import DynamicFilterBackend, DynamicSortingFilter
-from geonode.base.api.filters import (
-    DynamicSearchFilter, ExtentFilter, FavoriteFilter
-)
-from geonode.base.api.permissions import ResourceBasePermissionsFilter
 from geonode.base.api.views import (
     HierarchicalKeywordViewSet, ResourceBaseViewSet, GroupViewSet
 )
 from geonode.base.models import HierarchicalKeyword
 from geonode.base.views import HierarchicalKeywordAutocomplete
-from geonode.documents.api.views import (
-    DocumentViewSet, DocumentPermissionsFilter
-)
+from geonode.documents.api.views import DocumentViewSet
 from geonode.groups.models import GroupProfile
 from rest_framework.filters import BaseFilterBackend
 from rest_framework.response import Response
@@ -86,14 +79,17 @@ class HierarchicalKeywordViewSetByParent(HierarchicalKeywordViewSet):
 
 
 class KeywordsFilter(BaseFilterBackend):
-    """Filter resource by the keywords."""
+    """Filter resource by the keywords of a keyword category."""
 
     def filter_queryset(self, request, queryset, view):
+        filtered = False
         for key in request.query_params.keys():
             if 'keywords{' in key:
-                keywords = request.GET.getlist(key, [])
-                queryset = queryset.filter(keywords__slug__in=keywords)
-        return queryset
+                keywords = request.query_params.getlist(key, [])
+                if keywords:
+                    queryset = queryset.filter(keywords__slug__in=keywords)
+                    filtered = True
+        return queryset.distinct() if filtered else queryset
 
 
 class ByProfileFilter(BaseFilterBackend):
@@ -121,25 +117,32 @@ class ByProfileFilter(BaseFilterBackend):
 
 
 class GroupWithCollaboratorsMixin:
-    """Make filter{group.name.in} and filter{group.name} also match
-    the collaborator groups of a resource."""
+    """Mixin for requesting group as also collaborator."""
 
-    GROUP_FILTER_SPECS = ('group.name.in', 'group.name')
+    GROUP_FILTER_SPECS = {
+        'group.name.in': 'name',
+        'group.name': 'name',
+        'group.in': 'id',
+        'group': 'id',
+    }
 
-    def _requested_group_names(self, request):
-        names = []
-        for spec in self.GROUP_FILTER_SPECS:
+    def _requested_groups(self, request):
+        """Requested values by Group field: {'name': [...], 'id': [...]}."""
+        values = {}
+        for spec, field in self.GROUP_FILTER_SPECS.items():
             for key in (f'filter{{{spec}}}', f'filter{{{spec}}}[]'):
                 for value in request.query_params.getlist(key):
-                    names += [
-                        name.strip() for name in value.split(',')
-                        if name.strip()
-                    ]
-        return names
+                    values.setdefault(field, []).extend(
+                        item.strip() for item in value.split(',')
+                        if item.strip()
+                    )
+        if 'id' in values:
+            values['id'] = [v for v in values['id'] if v.isdigit()]
+        return {field: items for field, items in values.items() if items}
 
-    def get_request_feature(self, name):
-        feature = super().get_request_feature(name)
-        if name == self.FILTER and isinstance(feature, dict):
+    def get_request_feature(self, name, raw=False):
+        feature = super().get_request_feature(name, raw=raw)
+        if name == self.FILTER and not raw and isinstance(feature, dict):
             feature = {
                 spec: value for spec, value in feature.items()
                 if spec not in self.GROUP_FILTER_SPECS
@@ -148,9 +151,8 @@ class GroupWithCollaboratorsMixin:
 
     def get_extra_filters(self, request):
         extra_filters = super().get_extra_filters(request)
-        names = self._requested_group_names(request)
-        if names:
-            query = group_or_collaborator_query(names)
+        for field, values in self._requested_groups(request).items():
+            query = group_or_collaborator_query(values, field=field)
             extra_filters = query if not extra_filters else (
                 extra_filters & query
             )
@@ -163,19 +165,14 @@ class ResourceBaseViewSetWithKeywords(
     """API endpoint that allows base resources to be viewed or edited."""
 
     filter_backends = [
-        DynamicFilterBackend, DynamicSortingFilter, DynamicSearchFilter,
-        ExtentFilter, ResourceBasePermissionsFilter, FavoriteFilter,
-        KeywordsFilter, ByProfileFilter
+        *ResourceBaseViewSet.filter_backends, KeywordsFilter, ByProfileFilter
     ]
 
 
 class DocumentViewSetWithProfile(GroupWithCollaboratorsMixin, DocumentViewSet):
     """API endpoint that allows base resources to be viewed or edited."""
 
-    filter_backends = [
-        DynamicFilterBackend, DynamicSortingFilter, DynamicSearchFilter,
-        ExtentFilter, DocumentPermissionsFilter, ByProfileFilter
-    ]
+    filter_backends = [*DocumentViewSet.filter_backends, ByProfileFilter]
 
 
 class UserFilerUrlAPI(APIView):

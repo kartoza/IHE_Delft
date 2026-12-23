@@ -96,7 +96,7 @@ update: up
 	@echo "------------------------------------------------------------------"
 	@echo "Update production instance"
 	@echo "------------------------------------------------------------------"
-	@docker compose ${ARGS} restart django worker nginx
+	@docker compose ${ARGS} restart django celery celery-beat geonode
 
 shell:
 	@echo

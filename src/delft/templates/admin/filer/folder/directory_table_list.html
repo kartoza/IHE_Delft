@@ -1,16 +1,16 @@
 {% load i18n l10n admin_list filer_tags filer_admin_tags static thumbnail %}
+<div class="drag-hover-border"></div>
 <script>
-    function onSelected (data) {
+    function onSelected(data) {
         parentWindow.postMessage(data);
         window.close();
     }
 </script>
-<div class="drag-hover-border"></div>
 <section class="navigator{% if is_popup %} navigator-popup{% endif %}">
     <table class="js-filer-dropzone js-filer-dropzone-base navigator-table" id="result_list" data-url="{% if folder.id %}{% url 'admin:filer-ajax_upload' folder_id=folder.id %}{% else %}{% url 'admin:filer-ajax_upload' %}{% endif %}" data-folder-name="{% if folder.is_root %}{% translate 'Unsorted Uploads' %}{% else %}{{ folder.name }}{% endif %}"
            data-max-uploader-connections="{{ uploader_connections }}"
            data-max-files="{{ max_files|safe }}"
-           {% if max_filesize %}}data-max-filesize="{{ max_filesize|safe }}"{% endif %}>
+           {% if max_filesize %}data-max-filesize="{{ max_filesize|safe }}"{% endif %}>
         <thead>
             <tr>
                 <th class="column-checkbox">
@@ -30,6 +30,7 @@
             {% for item in virtual_items %}
                 <tr class="unfiled">
                     <td class="column-checkbox">&nbsp;</td>
+                    <td class="select-image"></td>
                     <td class="column-icon">
                         <a href="{{ item.get_admin_directory_listing_url_path }}{% filer_admin_context_url_params %}"
                             title="{% blocktrans with item.name as item_label %}Change '{{ item_label }}' folder details{% endblocktrans %}">
@@ -54,16 +55,17 @@
                                 {% if filer_admin_context.pick_folder and item.file_type == 'Folder' %}
                                     <a class="insertlink insertlinkButton"
                                         href="#" onclick="opener.dismissRelatedFolderLookupPopup(window, '{{ subfolder.pk|safe }}', '{{ subfolder.pretty_logical_path }}'); return false;" >
-                                        <span class="fa fa-arrow-left filer-icon cms-icon-select"></span>
+                                        <span class="fa fa-arrow-left filer-icon filer-icon-select"></span>
                                     </a>
                                 {% elif action_form and item.pk and not is_popup %}
                                     <input type="checkbox" class="action-select" value="folder-{{ item.pk|safe }}" name="_selected_action">
                                 {% endif %}
                             </td>
+                            <td class="select-image"></td>
                             <td class="column-icon">
                                 <a href="{{ subfolder.get_admin_directory_listing_url_path }}{% filer_admin_context_url_params %}"
                                     title="{% blocktrans with subfolder.name as item_label %}Change '{{ item_label }}' folder details{% endblocktrans %}">
-                                    <img src="{% static 'filer/icons/folder.svg' %}" alt="{% translate 'Folder Icon' %}" width="28" height="28">
+                                    <img src="{% static 'filer/icons/folder.svg' %}" alt="{% translate 'Folder Icon' %}" width="{% widthratio 7 10 thumbnail_size %}" height="{% widthratio 7 10 thumbnail_size %}" style="height: {{ thumbnail_size }}px;">
                                 </a>
                             </td>
                             <td class="column-name">
@@ -106,11 +108,8 @@
                                 {% endif %}
                             </td>
                             <td class="select-image">
-                                <a title="Select file"
-                                   onclick="onSelected({
-                                        name:'{{ file.label }}',
-                                        url:'{{ file.url }}',
-                                    })"><span class="fa fa-plus-circle"></span></a>
+                                <a href="#" title="{% translate 'Select this file' %}"
+                                   onclick="onSelected({name: '{{ file.label|escapejs }}', url: '{{ file.url|escapejs }}'}); return false;"><span class="fa fa-plus-circle"></span></a>
                             </td>
                             <td class="column-icon">
                                 {% if is_popup and filer_admin_context.pick_file %}
@@ -153,7 +152,7 @@
                             </td>
                             <td class="column-action">
                                 {% if file.canonical_url %}
-                                    <a href="{% if 'svg' in file.mime_type %}{% url 'admin:filer_image_expand_view' file.pk %}{% else %}{{ file.canonical_url }}{% endif %}"
+                                    <a href="{% if 'svg' in file.mime_type %}{{ file.get_admin_expand_view_url }}{% else %}{{ file.canonical_url }}{% endif %}"
                                        data-url="{{ file.canonical_url }}"
                                        data-msg="{% trans 'URL copied to clipboard' %}"
                                        rel="noopener noreferrer"
@@ -174,7 +173,7 @@
                 {% endif %}
             {% empty %}
                 <tr>
-                    <td colspan="100%" class="no-files"><span class="fa fa-arrow-down filer-icon filer-arrow-down"></span>{% trans 'Drop files here or use the "Upload Files" button' %}</td>
+                    <td colspan="7" class="no-files"><span class="fa fa-arrow-down filer-icon filer-arrow-down"></span>{% trans 'Drop files here or use the "Upload Files" button' %}</td>
                 </tr>
             {% endfor %}
         </tbody>
@@ -184,7 +183,7 @@
          data-folder-name="{% if folder.is_root %}{% trans 'Unsorted Uploads' %}{% else %}{{ folder.name }}{% endif %}"
          data-max-uploader-connections="{{ uploader_connections }}"
          data-max-files="{{ max_files|safe }}"
-         {% if max_filesize %}}data-max-filesize="{{ max_filesize|safe }}"{% endif %}>
+         {% if max_filesize %}data-max-filesize="{{ max_filesize|safe }}"{% endif %}>
 
         <div class="icon"><span class="filer-icon filer-upload fa fa-cloud-upload"></span></div>
 
@@ -239,13 +238,18 @@
                 {% trans "next" %}
             </a>
         {% endif %}
-        <ul class="actions grp-changelist-actions">
+        <div class="actions">
             {% if actions_selection_counter %}
                 <script>var _actions_icnt="{{ paginated_items.object_list|length|default:"0" }}";</script>
-                <li class="grp-action-counter">
-                    <span class="action-counter grp-action-counter" data-actions-icnt="{{ paginated_items.object_list|length|default:'0' }}">{{ selection_note }}</span>
-                </li>
+                <span class="action-counter" data-actions-icnt="{{ paginated_items.object_list|length|default:'0' }}">{{ selection_note }}</span>
+                {% if paginator.count != paginated_items.object_list|length %}
+                    <span class="all">{{ selection_note_all }}</span>
+                    <span class="question">
+                        <a href="javascript:void(0);" title="{% trans "Click here to select the objects across all pages" %}">{% blocktrans with paginator.count as total_count %}Select all {{ total_count }}{% endblocktrans %}</a>
+                    </span>
+                    <span class="clear"><a href="javascript:void(0);">{% trans "Clear selection" %}</a></span>
+                {% endif %}
             {% endif %}
-        </ul>
+        </div>
     </div>
 </section>

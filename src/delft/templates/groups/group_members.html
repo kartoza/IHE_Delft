@@ -1,34 +1,27 @@
 {% extends "groups/group_base.html" %}
 {% load i18n %}
+{% load static %}
 {% load bootstrap_tags %}
 
 {% block head %}
 {{ block.super }}
+<link href="{% static "admin/css/vendor/select2/select2.min.css" %}" rel="stylesheet">
+{# Delft: wider member search and a busy state on the add button #}
 <style>
-.select2-container--default .select2-search--inline .select2-search__field {
-  width: 300px !important;
-}
-.btn-primary:disabled {
-  opacity: 0.6 !important;
-  cursor: progress !important;
-}
+  .select2-container--default .select2-search--inline .select2-search__field {
+    width: 300px !important;
+  }
+  #add-member-form .btn-primary:disabled {
+    opacity: 0.6 !important;
+    cursor: progress !important;
+  }
 </style>
-
-{# TODO: Delft specified#}
-{#   Function to make add member disabled #}
-<script>
-function addMemberClicked(el) {
-  $(el).prop('disabled', true);
-  $(el).val('Processing...');
-  $('#add-member-form').submit();
-}
-</script>
 {% endblock head %}
 
 {% block sidebar %}
 <div class="row">
   <div class="col-md-12">
-    <h2 class="page-header">{%  trans "Edit Members for"  %} <a href="{% url "group_detail" group.slug %}">{{ group.title }}</a></h2>
+    <h2 class="page-header" ng-non-bindable>{%  trans "Edit Members for"  %} <a href="{% url "group_detail" group.slug %}">{{ group.title }}</a></h2>
     <h3 class="page-title">{%  trans "Current Members" %}</h3>
     <div class="row">
       <div class="col-md-12">
@@ -41,7 +34,7 @@ function addMemberClicked(el) {
           <article id="all" class="tab-pane active">
             <ul class="no-style-list">
             {% for member in members %}
-              <h4>
+              <h4 ng-non-bindable>
                 <i class="fa fa-user"></i> <a href="{{ member.user.get_absolute_url }}">{{ member.user.username }}</a>
                 {% if member.user.email %}
                 <a href="mailto:{{ member.user.email }}"><i class="fa fa-envelope-o"></i></a>
@@ -81,7 +74,7 @@ function addMemberClicked(el) {
             <ul class="no-style-list">
             {% for member in members %}
               {% if member.role == 'manager' %}
-              <h4>
+              <h4 ng-non-bindable>
                 <i class="fa fa-user"></i> <a href="{{ member.user.get_absolute_url }}">{{ member.user.username }}</a>
                 {% if member.user.email %}
                 <a href="mailto:{{ member.user.email }}"><i class="fa fa-envelope-o"></i></a>
@@ -113,7 +106,7 @@ function addMemberClicked(el) {
             <ul class="no-style-list">
             {% for member in members %}
               {% if member.role == 'member' %}
-              <h4>
+              <h4 ng-non-bindable>
                 <i class="fa fa-user"></i> <a href="{{ member.user.get_absolute_url }}">{{ member.user.username }}</a>
                 {% if member.user.email %}
                 <a href="mailto:{{ member.user.email }}"><i class="fa fa-envelope-o"></i></a>
@@ -146,14 +139,16 @@ function addMemberClicked(el) {
     </div>
     {% if member_form %}
     <div class="row">
+      <div class="col-md-12">
         <h3>{% trans "Add new members" %}</h3>
         <form id="add-member-form" method="POST" action="{% url "group_members_add" group.slug %}">
             {% csrf_token %}
             <div id="member_form_container">
-                {{ member_form|as_bootstrap }}
+                {{ member_form|as_bootstrap }}<br/><br/>
             </div>
-            <input type="submit" value="{% trans "Add Project Members" %}" class="btn btn-primary" onclick="addMemberClicked(this)"/>
+            <input type="submit" value="{% trans "Add Project Members" %}" class="btn btn-primary"/>
         </form>
+      </div>
     </div>
     {% endif %}
   </div>
@@ -162,4 +157,15 @@ function addMemberClicked(el) {
 
 {% block extra_script %}
 {{ block.super }}
+<script src="{% static "lib/js/select2.full.min.js" %}"></script>
+<script src="{% static "lib/js/autocomplete_light/autocomplete_light.min.js" %}"></script>
+<script src="{% static "lib/js/autocomplete_light/select2.js" %}"></script>
+<script>
+  // Delft: disable the add button while the form is submitted, to avoid adding twice
+  document.getElementById('add-member-form')?.addEventListener('submit', function () {
+    var button = this.querySelector('input[type="submit"]');
+    button.disabled = true;
+    button.value = '{% trans "Processing..." %}';
+  });
+</script>
 {% endblock extra_script %}
