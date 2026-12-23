@@ -593,6 +593,10 @@ form .row {
 }
 
 /* Metadata view */
+.gn-metadata-page > .gn-main-header-placeholder {
+  flex-shrink: 0;
+}
+
 .delft-metadata-view {
   padding: 1rem 2rem 2rem;
 }
