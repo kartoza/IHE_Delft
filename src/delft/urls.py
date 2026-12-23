@@ -22,6 +22,7 @@ from django.conf.urls.i18n import i18n_patterns
 from dynamic_rest import routers
 from geonode.urls import urlpatterns, url, include
 
+from delft.views import document as document_views
 from delft.views import metadata as metadata_views
 
 from delft.api import (
@@ -101,6 +102,12 @@ urlpatterns = i18n_patterns(
                       r'^apps/(?P<geoappid>\d+)/metadata_advanced$',
                       metadata_views.geoapp_metadata_advanced,
                       name='geoapp_metadata_advanced'
+                  ),
+                  # Document link that supports HTTP Range
+                  url(
+                      r'^documents/(?P<docid>\d+)/link/?$',
+                      document_views.document_link,
+                      name='document_link'
                   ),
                   url('^groups/', include('delft.patch.groups.urls')),
                   url('^api/v2/', include(router.urls)),
