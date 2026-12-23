@@ -1,3 +1,5 @@
+import json
+
 from geonode.base.api.serializers import (
     SimpleRegionSerializer, ResourceBaseSerializer
 )
@@ -45,3 +47,21 @@ def resource_base_to_representation(self, instance):
 
 
 ResourceBaseSerializer.to_representation = resource_base_to_representation
+
+_resource_base_to_internal_value = ResourceBaseSerializer.to_internal_value
+
+
+def resource_base_to_internal_value(self, data):
+    group = data.get('group') if hasattr(data, 'get') else None
+    if isinstance(group, str) and group.startswith('{'):
+        try:
+            group = json.loads(group)
+        except ValueError:
+            group = None
+    if isinstance(group, dict) and 'title' in group:
+        data = data.copy()
+        data['group'] = {key: value for key, value in group.items() if key != 'title'}
+    return _resource_base_to_internal_value(self, data)
+
+
+ResourceBaseSerializer.to_internal_value = resource_base_to_internal_value

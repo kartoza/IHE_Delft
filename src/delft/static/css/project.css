@@ -693,7 +693,8 @@ form .row {
 }
 
 .gn-home-section .ms-resource-card-img,
-.gn-resources-embed .ms-resource-card-img {
+.gn-resources-embed .ms-resource-card-img,
+.msgapi .ms-details-thumbnail.ms-resource-card-img {
   height: auto;
   aspect-ratio: 7 / 4;
 }
